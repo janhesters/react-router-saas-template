@@ -15,9 +15,9 @@ runs:
         package-manager-cache: false
 
     - name: 🥟 Setup Bun
-      uses: oven-sh/setup-bun@v2
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       with:
-        bun-version-file: .bun-version
+        install_args: bun
 
     - name: 📥 Install dependencies
       run: bun install --frozen-lockfile
