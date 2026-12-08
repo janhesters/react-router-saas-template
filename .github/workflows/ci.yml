@@ -84,14 +84,18 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run typecheck
 
+      # The pinned CLI applies the same rules as the commit-msg hook. A bundled
+      # action ships its own Commitlint, which can fall behind the pinned
+      # config and fail to load its rules.
       - name: ⚙️ commitlint
         if: >-
           ${{ !cancelled()
           && github.event_name == 'pull_request'
           && github.actor != 'dependabot[bot]' }}
-        uses: wagoid/commitlint-github-action@v6
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bunx --bun --no-install commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
 
   tests:
     name: 🧪 Tests
