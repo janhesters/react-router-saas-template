@@ -1,0 +1,29 @@
+       × given: ordinary animation frames, should: send cobe no dimensions 33ms
+       × given: a real resize, should: send the new dimensions once and keep the overlay in step 5ms
+       × given: the panel goes to 0×0 and back, should: release both buffers, stop drawing while hidden and restore the same renderer 4ms
+       × given: routine renders of the talent map's parent, should: keep one renderer, frame loop and size subscription 41ms
+       × given: a new globe, should: reveal both canvases together only after a drawn frame was painted 16ms
+       × given: no WebGL, should: run no frame loop, draw no overlay and reveal nothing 13ms
+       × given: the talent map's cities, should: pass cobe no markers and draw them on the overlay 13ms
+       × given: reduced motion, should: hold the first rendered angle, follow a drag and hold the angle after it 5ms
+       × given: the preference turns on during a settling drag and off again, should: keep the last visible angle on the same renderer 153ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > canvas size > given: ordinary animation frames, should: send cobe no dimensions
+AssertionError: expected [ …(10) ] to deeply equal []
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > canvas size > given: a real resize, should: send the new dimensions once and keep the overlay in step
+AssertionError: expected [ …(8) ] to deeply equal [ ObjectContaining{…} ]
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > canvas size > given: the panel goes to 0×0 and back, should: release both buffers, stop drawing while hidden and restore the same renderer
+AssertionError: expected [ { height: 600, width: 600 } ] to deeply equal [ { height: +0, width: +0 }, …(1) ]
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > lifecycle > given: routine renders of the talent map's parent, should: keep one renderer, frame loop and size subscription
+AssertionError: expected 4 to deeply equal 1
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > lifecycle > given: a new globe, should: reveal both canvases together only after a drawn frame was painted
+AssertionError: expected [ '1' ] to deeply equal [ '', '' ]
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > lifecycle > given: no WebGL, should: run no frame loop, draw no overlay and reveal nothing
+AssertionError: expected 1 to deeply equal +0
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > markers > given: the talent map's cities, should: pass cobe no markers and draw them on the overlay
+AssertionError: expected [ { …(2) }, { …(2) }, { …(2) }, …(70) ] to deeply equal []
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > motion > given: reduced motion, should: hold the first rendered angle, follow a drag and hold the angle after it
+AssertionError: expected Set{ 0.005, 0.01, 0.015, 0.02, …(26) } to deeply equal Set{ 0.005 }
+ FAIL  |react-happy-dom-tests| app/components/ui/globe.test.tsx > Globe > motion > given: the preference turns on during a settling drag and off again, should: keep the last visible angle on the same renderer
+AssertionError: expected Set{ 0.04127243726302736, …(9) } to deeply equal Set{ 0.03627243726302736 }
+      Tests  9 failed | 2 passed (11)
