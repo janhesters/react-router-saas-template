@@ -1,0 +1,1298 @@
+[
+ {
+  "attributes": {
+   "stroke-dasharray": "0.43640105571337473 1",
+   "stroke-dashoffset": "-0.3897173020382136",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.5",
+   "stroke-opacity": "0.1",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322386",
+   "strokeDasharray": "0.436401px, 1px",
+   "strokeDashoffset": "-0.389717px",
+   "strokeOpacity": "0.1",
+   "strokeWidth": "0.5px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.48272129901078537 1",
+   "stroke-dashoffset": "-0.5220608543165297",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.53",
+   "stroke-opacity": "0.13",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323626",
+   "strokeDasharray": "0.482721px, 1px",
+   "strokeDashoffset": "-0.522061px",
+   "strokeOpacity": "0.13",
+   "strokeWidth": "0.53px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5088893822550099 1",
+   "stroke-dashoffset": "-0.5968268064428854",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.56",
+   "stroke-opacity": "0.16",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324327",
+   "strokeDasharray": "0.508889px, 1px",
+   "strokeDashoffset": "-0.596827px",
+   "strokeOpacity": "0.16",
+   "strokeWidth": "0.56px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4389280350639757 1",
+   "stroke-dashoffset": "-0.3969372430399307",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.59",
+   "stroke-opacity": "0.19",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322454",
+   "strokeDasharray": "0.438928px, 1px",
+   "strokeDashoffset": "-0.396937px",
+   "strokeOpacity": "0.19",
+   "strokeWidth": "0.59px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.48369221673860563 1",
+   "stroke-dashoffset": "-0.5248349049674448",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.62",
+   "stroke-opacity": "0.22",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323652",
+   "strokeDasharray": "0.483692px, 1px",
+   "strokeDashoffset": "-0.524835px",
+   "strokeOpacity": "0.22",
+   "strokeWidth": "0.62px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5175498727932368 1",
+   "stroke-dashoffset": "-0.621571065123534",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.65",
+   "stroke-opacity": "0.25",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324558",
+   "strokeDasharray": "0.51755px, 1px",
+   "strokeDashoffset": "-0.621571px",
+   "strokeOpacity": "0.25",
+   "strokeWidth": "0.65px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5899235229863232 1",
+   "stroke-dashoffset": "-0.8283529228180665",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.6799999999999999",
+   "stroke-opacity": "0.28",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326495",
+   "strokeDasharray": "0.589924px, 1px",
+   "strokeDashoffset": "-0.828353px",
+   "strokeOpacity": "0.28",
+   "strokeWidth": "0.68px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5489065797092186 1",
+   "stroke-dashoffset": "-0.7111616563120533",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.71",
+   "stroke-opacity": "0.31",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.325398",
+   "strokeDasharray": "0.548907px, 1px",
+   "strokeDashoffset": "-0.711162px",
+   "strokeOpacity": "0.31",
+   "strokeWidth": "0.71px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3819732730238957 1",
+   "stroke-dashoffset": "-0.23420935149684488",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.74",
+   "stroke-opacity": "0.33999999999999997",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32093",
+   "strokeDasharray": "0.381973px, 1px",
+   "strokeDashoffset": "-0.234209px",
+   "strokeOpacity": "0.34",
+   "strokeWidth": "0.74px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.39714133089731235 1",
+   "stroke-dashoffset": "-0.27754665970660675",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.77",
+   "stroke-opacity": "0.37",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321336",
+   "strokeDasharray": "0.397141px, 1px",
+   "strokeDashoffset": "-0.277547px",
+   "strokeOpacity": "0.37",
+   "strokeWidth": "0.77px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.37565219895477453 1",
+   "stroke-dashoffset": "-0.21614913987078443",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.8",
+   "stroke-opacity": "0.4",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32076",
+   "strokeDasharray": "0.375652px, 1px",
+   "strokeDashoffset": "-0.216149px",
+   "strokeOpacity": "0.4",
+   "strokeWidth": "0.8px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5197577958566784 1",
+   "stroke-dashoffset": "-0.627879416733367",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.83",
+   "stroke-opacity": "0.42999999999999994",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324617",
+   "strokeDasharray": "0.519758px, 1px",
+   "strokeDashoffset": "-0.627879px",
+   "strokeOpacity": "0.43",
+   "strokeWidth": "0.83px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.43325614418448494 1",
+   "stroke-dashoffset": "-0.38073184052709985",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.86",
+   "stroke-opacity": "0.45999999999999996",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322302",
+   "strokeDasharray": "0.433256px, 1px",
+   "strokeDashoffset": "-0.380732px",
+   "strokeOpacity": "0.46",
+   "strokeWidth": "0.86px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5855367916936955 1",
+   "stroke-dashoffset": "-0.8158194048391301",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.89",
+   "stroke-opacity": "0.49",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326378",
+   "strokeDasharray": "0.585537px, 1px",
+   "strokeDashoffset": "-0.815819px",
+   "strokeOpacity": "0.49",
+   "strokeWidth": "0.89px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.30915109079542863 1",
+   "stroke-dashoffset": "-0.026145973701224623",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.9199999999999999",
+   "stroke-opacity": "0.52",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318981",
+   "strokeDasharray": "0.309151px, 1px",
+   "strokeDashoffset": "-0.026146px",
+   "strokeOpacity": "0.52",
+   "strokeWidth": "0.92px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4893331928966082 1",
+   "stroke-dashoffset": "-0.540951979704595",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.95",
+   "stroke-opacity": "0.5499999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323803",
+   "strokeDasharray": "0.489333px, 1px",
+   "strokeDashoffset": "-0.540952px",
+   "strokeOpacity": "0.55",
+   "strokeWidth": "0.95px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5527552994481857 1",
+   "stroke-dashoffset": "-0.7221579984233877",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.98",
+   "stroke-opacity": "0.58",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.325501",
+   "strokeDasharray": "0.552755px, 1px",
+   "strokeDashoffset": "-0.722158px",
+   "strokeOpacity": "0.58",
+   "strokeWidth": "0.98px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3531592527570455 1",
+   "stroke-dashoffset": "-0.1518835793058444",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.01",
+   "stroke-opacity": "0.61",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320158",
+   "strokeDasharray": "0.353159px, 1px",
+   "strokeDashoffset": "-0.151884px",
+   "strokeOpacity": "0.61",
+   "strokeWidth": "1.01px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5937029985626221 1",
+   "stroke-dashoffset": "-0.8391514244646348",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.04",
+   "stroke-opacity": "0.64",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326597",
+   "strokeDasharray": "0.593703px, 1px",
+   "strokeDashoffset": "-0.839151px",
+   "strokeOpacity": "0.64",
+   "strokeWidth": "1.04px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4421106631206594 1",
+   "stroke-dashoffset": "-0.4060304660590268",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.0699999999999998",
+   "stroke-opacity": "0.6699999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322539",
+   "strokeDasharray": "0.442111px, 1px",
+   "strokeDashoffset": "-0.40603px",
+   "strokeOpacity": "0.67",
+   "strokeWidth": "1.07px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.45099703867120916 1",
+   "stroke-dashoffset": "-0.4314201104891691",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.1",
+   "stroke-opacity": "0.7",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322777",
+   "strokeDasharray": "0.450997px, 1px",
+   "strokeDashoffset": "-0.43142px",
+   "strokeOpacity": "0.7",
+   "strokeWidth": "1.1px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.36744136118162857 1",
+   "stroke-dashoffset": "-0.19268960337608165",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.13",
+   "stroke-opacity": "0.73",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320541",
+   "strokeDasharray": "0.367441px, 1px",
+   "strokeDashoffset": "-0.19269px",
+   "strokeOpacity": "0.73",
+   "strokeWidth": "1.13px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5938719527984557 1",
+   "stroke-dashoffset": "-0.8396341508527306",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.16",
+   "stroke-opacity": "0.7599999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326601",
+   "strokeDasharray": "0.593872px, 1px",
+   "strokeDashoffset": "-0.839634px",
+   "strokeOpacity": "0.76",
+   "strokeWidth": "1.16px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.32336623220501703 1",
+   "stroke-dashoffset": "-0.06676066344290588",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.19",
+   "stroke-opacity": "0.7899999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319361",
+   "strokeDasharray": "0.323366px, 1px",
+   "strokeDashoffset": "-0.0667607px",
+   "strokeOpacity": "0.79",
+   "strokeWidth": "1.19px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.34028511466964184 1",
+   "stroke-dashoffset": "-0.1151003276275482",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.22",
+   "stroke-opacity": "0.82",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319814",
+   "strokeDasharray": "0.340285px, 1px",
+   "strokeDashoffset": "-0.1151px",
+   "strokeOpacity": "0.82",
+   "strokeWidth": "1.22px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3894790682899254 1",
+   "stroke-dashoffset": "-0.2556544808283583",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.25",
+   "stroke-opacity": "0.85",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321131",
+   "strokeDasharray": "0.389479px, 1px",
+   "strokeDashoffset": "-0.255654px",
+   "strokeOpacity": "0.85",
+   "strokeWidth": "1.25px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3243679736625941 1",
+   "stroke-dashoffset": "-0.0696227818931261",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.28",
+   "stroke-opacity": "0.88",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319388",
+   "strokeDasharray": "0.324368px, 1px",
+   "strokeDashoffset": "-0.0696228px",
+   "strokeOpacity": "0.88",
+   "strokeWidth": "1.28px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5663267215741234 1",
+   "stroke-dashoffset": "-0.7609334902117815",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.31",
+   "stroke-opacity": "0.9099999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.325864",
+   "strokeDasharray": "0.566327px, 1px",
+   "strokeDashoffset": "-0.760934px",
+   "strokeOpacity": "0.91",
+   "strokeWidth": "1.31px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4154045778096063 1",
+   "stroke-dashoffset": "-0.3297273651703038",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.3399999999999999",
+   "stroke-opacity": "0.94",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321824",
+   "strokeDasharray": "0.415405px, 1px",
+   "strokeDashoffset": "-0.329727px",
+   "strokeOpacity": "0.94",
+   "strokeWidth": "1.34px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5121172579507047 1",
+   "stroke-dashoffset": "-0.6060493084305851",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.37",
+   "stroke-opacity": "0.97",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324413",
+   "strokeDasharray": "0.512117px, 1px",
+   "strokeDashoffset": "-0.606049px",
+   "strokeOpacity": "0.97",
+   "strokeWidth": "1.37px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.302218455228713 1",
+   "stroke-dashoffset": "-0.006338443510608639",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.4",
+   "stroke-opacity": "0.9999999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318795",
+   "strokeDasharray": "0.302218px, 1px",
+   "strokeDashoffset": "-0.00633844px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.4px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.587216396332193 1",
+   "stroke-dashoffset": "-0.8206182752348372",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.43",
+   "stroke-opacity": "1.03",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326423",
+   "strokeDasharray": "0.587216px, 1px",
+   "strokeDashoffset": "-0.820618px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.43px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5058760580972511 1",
+   "stroke-dashoffset": "-0.588217308849289",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.46",
+   "stroke-opacity": "1.06",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324246",
+   "strokeDasharray": "0.505876px, 1px",
+   "strokeDashoffset": "-0.588217px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.46px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4818179491876415 1",
+   "stroke-dashoffset": "-0.5194798548218329",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.49",
+   "stroke-opacity": "1.09",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323602",
+   "strokeDasharray": "0.481818px, 1px",
+   "strokeDashoffset": "-0.51948px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.49px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3055836154142427 1",
+   "stroke-dashoffset": "-0.015953186897836424",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.52",
+   "stroke-opacity": "1.12",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318885",
+   "strokeDasharray": "0.305584px, 1px",
+   "strokeDashoffset": "-0.0159532px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.52px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.34273149072962483 1",
+   "stroke-dashoffset": "-0.12208997351321393",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.55",
+   "stroke-opacity": "1.1500000000000001",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319879",
+   "strokeDasharray": "0.342731px, 1px",
+   "strokeDashoffset": "-0.12209px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.55px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3927631577286542 1",
+   "stroke-dashoffset": "-0.26503759351044076",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.5",
+   "stroke-opacity": "0.1",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321218",
+   "strokeDasharray": "0.392763px, 1px",
+   "strokeDashoffset": "-0.265038px",
+   "strokeOpacity": "0.1",
+   "strokeWidth": "0.5px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.34812231075150935 1",
+   "stroke-dashoffset": "-0.13749231643288384",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.53",
+   "stroke-opacity": "0.13",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320024",
+   "strokeDasharray": "0.348122px, 1px",
+   "strokeDashoffset": "-0.137492px",
+   "strokeOpacity": "0.13",
+   "strokeWidth": "0.53px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4339452472849439 1",
+   "stroke-dashoffset": "-0.38270070652841115",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.56",
+   "stroke-opacity": "0.16",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322321",
+   "strokeDasharray": "0.433945px, 1px",
+   "strokeDashoffset": "-0.382701px",
+   "strokeOpacity": "0.16",
+   "strokeWidth": "0.56px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5302111689672431 1",
+   "stroke-dashoffset": "-0.6577461970492662",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.59",
+   "stroke-opacity": "0.19",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.324897",
+   "strokeDasharray": "0.530211px, 1px",
+   "strokeDashoffset": "-0.657746px",
+   "strokeOpacity": "0.19",
+   "strokeWidth": "0.59px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.6102810122880029 1",
+   "stroke-dashoffset": "-0.8865171779657227",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.62",
+   "stroke-opacity": "0.22",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32704",
+   "strokeDasharray": "0.610281px, 1px",
+   "strokeDashoffset": "-0.886517px",
+   "strokeOpacity": "0.22",
+   "strokeWidth": "0.62px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.37974345348669203 1",
+   "stroke-dashoffset": "-0.22783843853340582",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.65",
+   "stroke-opacity": "0.25",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32087",
+   "strokeDasharray": "0.379743px, 1px",
+   "strokeDashoffset": "-0.227838px",
+   "strokeOpacity": "0.25",
+   "strokeWidth": "0.65px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4204394877332483 1",
+   "stroke-dashoffset": "-0.34411282209499516",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.6799999999999999",
+   "stroke-opacity": "0.28",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321959",
+   "strokeDasharray": "0.420439px, 1px",
+   "strokeDashoffset": "-0.344113px",
+   "strokeOpacity": "0.28",
+   "strokeWidth": "0.68px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.30981865208131726 1",
+   "stroke-dashoffset": "-0.02805329166090642",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.71",
+   "stroke-opacity": "0.31",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318998",
+   "strokeDasharray": "0.309819px, 1px",
+   "strokeDashoffset": "-0.0280533px",
+   "strokeOpacity": "0.31",
+   "strokeWidth": "0.71px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3220281284908382 1",
+   "stroke-dashoffset": "-0.06293750997382341",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.74",
+   "stroke-opacity": "0.33999999999999997",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319325",
+   "strokeDasharray": "0.322028px, 1px",
+   "strokeDashoffset": "-0.0629375px",
+   "strokeOpacity": "0.34",
+   "strokeWidth": "0.74px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5703667654110636 1",
+   "stroke-dashoffset": "-0.7724764726030391",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.77",
+   "stroke-opacity": "0.37",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.325972",
+   "strokeDasharray": "0.570367px, 1px",
+   "strokeDashoffset": "-0.772476px",
+   "strokeOpacity": "0.37",
+   "strokeWidth": "0.77px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.33836733377785 1",
+   "stroke-dashoffset": "-0.109620953651",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.8",
+   "stroke-opacity": "0.4",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319762",
+   "strokeDasharray": "0.338367px, 1px",
+   "strokeDashoffset": "-0.109621px",
+   "strokeOpacity": "0.4",
+   "strokeWidth": "0.8px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.6249570583939257 1",
+   "stroke-dashoffset": "-0.9284487382683593",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.83",
+   "stroke-opacity": "0.42999999999999994",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.327433",
+   "strokeDasharray": "0.624957px, 1px",
+   "strokeDashoffset": "-0.928449px",
+   "strokeOpacity": "0.43",
+   "strokeWidth": "0.83px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3090385861372829 1",
+   "stroke-dashoffset": "-0.025824531820808353",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.86",
+   "stroke-opacity": "0.45999999999999996",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318978",
+   "strokeDasharray": "0.309039px, 1px",
+   "strokeDashoffset": "-0.0258245px",
+   "strokeOpacity": "0.46",
+   "strokeWidth": "0.86px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4040558929887443 1",
+   "stroke-dashoffset": "-0.29730255139641226",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.89",
+   "stroke-opacity": "0.49",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321521",
+   "strokeDasharray": "0.404056px, 1px",
+   "strokeDashoffset": "-0.297303px",
+   "strokeOpacity": "0.49",
+   "strokeWidth": "0.89px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4773045219319527 1",
+   "stroke-dashoffset": "-0.5065843483770078",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.9199999999999999",
+   "stroke-opacity": "0.52",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323481",
+   "strokeDasharray": "0.477305px, 1px",
+   "strokeDashoffset": "-0.506584px",
+   "strokeOpacity": "0.52",
+   "strokeWidth": "0.92px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.41451401567429946 1",
+   "stroke-dashoffset": "-0.32718290192656996",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.95",
+   "stroke-opacity": "0.5499999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321801",
+   "strokeDasharray": "0.414514px, 1px",
+   "strokeDashoffset": "-0.327183px",
+   "strokeOpacity": "0.55",
+   "strokeWidth": "0.95px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.31489654511428256 1",
+   "stroke-dashoffset": "-0.04256155746937873",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "0.98",
+   "stroke-opacity": "0.58",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319134",
+   "strokeDasharray": "0.314897px, 1px",
+   "strokeDashoffset": "-0.0425616px",
+   "strokeOpacity": "0.58",
+   "strokeWidth": "0.98px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.9998122932220876 1",
+   "stroke-dashoffset": "-0.000536305079749444",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.01",
+   "stroke-opacity": "0.61",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.318731",
+   "strokeDasharray": "0.999812px, 1px",
+   "strokeDashoffset": "-0.000536305px",
+   "strokeOpacity": "0.61",
+   "strokeWidth": "1.01px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3516084713251428 1",
+   "stroke-dashoffset": "-0.1474527752146937",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.04",
+   "stroke-opacity": "0.64",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320117",
+   "strokeDasharray": "0.351608px, 1px",
+   "strokeDashoffset": "-0.147453px",
+   "strokeOpacity": "0.64",
+   "strokeWidth": "1.04px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4055892285006992 1",
+   "stroke-dashoffset": "-0.30168351000199767",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.0699999999999998",
+   "stroke-opacity": "0.6699999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.321562",
+   "strokeDasharray": "0.405589px, 1px",
+   "strokeDashoffset": "-0.301684px",
+   "strokeOpacity": "0.67",
+   "strokeWidth": "1.07px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5004313203876036 1",
+   "stroke-dashoffset": "-0.5726609153931532",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.1",
+   "stroke-opacity": "0.7",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.3241",
+   "strokeDasharray": "0.500431px, 1px",
+   "strokeDashoffset": "-0.572661px",
+   "strokeOpacity": "0.7",
+   "strokeWidth": "1.1px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.47053168810983387 1",
+   "stroke-dashoffset": "-0.48723339459952536",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.13",
+   "stroke-opacity": "0.73",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.3233",
+   "strokeDasharray": "0.470532px, 1px",
+   "strokeDashoffset": "-0.487233px",
+   "strokeOpacity": "0.73",
+   "strokeWidth": "1.13px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3421585861360641 1",
+   "stroke-dashoffset": "-0.12045310324589753",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.16",
+   "stroke-opacity": "0.7599999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319864",
+   "strokeDasharray": "0.342159px, 1px",
+   "strokeDashoffset": "-0.120453px",
+   "strokeOpacity": "0.76",
+   "strokeWidth": "1.16px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.4549937463363634 1",
+   "stroke-dashoffset": "-0.4428392752467527",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.19",
+   "stroke-opacity": "0.7899999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322884",
+   "strokeDasharray": "0.454994px, 1px",
+   "strokeDashoffset": "-0.442839px",
+   "strokeOpacity": "0.79",
+   "strokeWidth": "1.19px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.32989044647212834 1",
+   "stroke-dashoffset": "-0.0854012756346525",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.22",
+   "stroke-opacity": "0.82",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319536",
+   "strokeDasharray": "0.32989px, 1px",
+   "strokeDashoffset": "-0.0854013px",
+   "strokeOpacity": "0.82",
+   "strokeWidth": "1.22px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.46318136500228 1",
+   "stroke-dashoffset": "-0.4662324714350859",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.25",
+   "stroke-opacity": "0.85",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.323103",
+   "strokeDasharray": "0.463181px, 1px",
+   "strokeDashoffset": "-0.466232px",
+   "strokeOpacity": "0.85",
+   "strokeWidth": "1.25px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3253816049232119 1",
+   "stroke-dashoffset": "-0.07251887120917688",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.28",
+   "stroke-opacity": "0.88",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319415",
+   "strokeDasharray": "0.325382px, 1px",
+   "strokeDashoffset": "-0.0725189px",
+   "strokeOpacity": "0.88",
+   "strokeWidth": "1.28px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.39504846706532964 1",
+   "stroke-dashoffset": "-0.2715670487580848",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.31",
+   "stroke-opacity": "0.9099999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32128",
+   "strokeDasharray": "0.395048px, 1px",
+   "strokeDashoffset": "-0.271567px",
+   "strokeOpacity": "0.91",
+   "strokeWidth": "1.31px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3415225262981585 1",
+   "stroke-dashoffset": "-0.1186357894233101",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.3399999999999999",
+   "stroke-opacity": "0.94",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319847",
+   "strokeDasharray": "0.341523px, 1px",
+   "strokeDashoffset": "-0.118636px",
+   "strokeOpacity": "0.94",
+   "strokeWidth": "1.34px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.352856785014091 1",
+   "stroke-dashoffset": "-0.15101938575454588",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.37",
+   "stroke-opacity": "0.97",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.32015",
+   "strokeDasharray": "0.352857px, 1px",
+   "strokeDashoffset": "-0.151019px",
+   "strokeOpacity": "0.97",
+   "strokeWidth": "1.37px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.3822496277463597 1",
+   "stroke-dashoffset": "-0.2349989364181706",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.4",
+   "stroke-opacity": "0.9999999999999999",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320937",
+   "strokeDasharray": "0.38225px, 1px",
+   "strokeDashoffset": "-0.234999px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.4px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.32698167399042655 1",
+   "stroke-dashoffset": "-0.07709049711550442",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.43",
+   "stroke-opacity": "1.03",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.319458",
+   "strokeDasharray": "0.326982px, 1px",
+   "strokeDashoffset": "-0.0770905px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.43px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.36147462807222697 1",
+   "stroke-dashoffset": "-0.17564179449207715",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.46",
+   "stroke-opacity": "1.06",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320381",
+   "strokeDasharray": "0.361475px, 1px",
+   "strokeDashoffset": "-0.175642px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.46px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.38164004389215067 1",
+   "stroke-dashoffset": "-0.23325726826328763",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.49",
+   "stroke-opacity": "1.09",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.320921",
+   "strokeDasharray": "0.38164px, 1px",
+   "strokeDashoffset": "-0.233257px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.49px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.5929899157498209 1",
+   "stroke-dashoffset": "-0.8371140449994883",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.52",
+   "stroke-opacity": "1.12",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.326578",
+   "strokeDasharray": "0.59299px, 1px",
+   "strokeDashoffset": "-0.837114px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.52px"
+  }
+ },
+ {
+  "attributes": {
+   "stroke-dasharray": "0.43342406193987565 1",
+   "stroke-dashoffset": "-0.3812116055425019",
+   "pathLength": "1",
+   "opacity": null,
+   "stroke-width": "1.55",
+   "stroke-opacity": "1.1500000000000001",
+   "style": "opacity:0.6"
+  },
+  "computed": {
+   "opacity": "0.322307",
+   "strokeDasharray": "0.433424px, 1px",
+   "strokeDashoffset": "-0.381212px",
+   "strokeOpacity": "1",
+   "strokeWidth": "1.55px"
+  }
+ }
+]
