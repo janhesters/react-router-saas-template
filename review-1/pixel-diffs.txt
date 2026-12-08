@@ -1,0 +1,21 @@
+Pixel differences (magick compare -metric AE). before = main, after = this PR. main-vs-main = two captures of main.
+login-dark-desktop.png main-vs-pr=23.8288 main-vs-main=25.0458 pr-vs-pr=29.6026 canvas-masked-main-vs-pr=25.1725 canvas-masked-main-vs-main=25.0458
+login-dark-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=1.22614
+login-invalid-dark-desktop.png main-vs-pr=23.8288 main-vs-main=25.0458 pr-vs-pr=29.6026 canvas-masked-main-vs-pr=23.8288 canvas-masked-main-vs-main=25.0458
+login-invalid-dark-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=19.1046
+login-invalid-light-desktop.png main-vs-pr=51.2915 main-vs-main=24.7216 pr-vs-pr=66.6928 canvas-masked-main-vs-pr=64.4497 canvas-masked-main-vs-main=37.8797
+login-invalid-light-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=0
+login-light-desktop.png main-vs-pr=51.2915 main-vs-main=24.7216 pr-vs-pr=66.6928 canvas-masked-main-vs-pr=53.0392 canvas-masked-main-vs-main=26.4693
+login-light-mobile.png main-vs-pr=35.519 main-vs-main=0 pr-vs-pr=35.519 canvas-masked-main-vs-pr=35.519 canvas-masked-main-vs-main=0
+onboarding-organization-dark-desktop.png main-vs-pr=11863.3 main-vs-main=9170.48 pr-vs-pr=11896.2 canvas-masked-main-vs-pr=6342.16 canvas-masked-main-vs-main=4244.12
+onboarding-organization-dark-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=0
+onboarding-organization-light-desktop.png main-vs-pr=4473.49 main-vs-main=4321.71 pr-vs-pr=5547.64 canvas-masked-main-vs-pr=823.244 canvas-masked-main-vs-main=685.265
+onboarding-organization-light-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=0
+onboarding-user-account-dark-desktop.png main-vs-pr=6775.04 main-vs-main=8630.77 pr-vs-pr=5742.84 canvas-masked-main-vs-pr=2458.02 canvas-masked-main-vs-main=2228.18
+onboarding-user-account-dark-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=7.40915
+onboarding-user-account-light-desktop.png main-vs-pr=8819.01 main-vs-main=5544.9 pr-vs-pr=8798.47 canvas-masked-main-vs-pr=1054.16 canvas-masked-main-vs-main=645.18
+onboarding-user-account-light-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=0 canvas-masked-main-vs-main=0
+register-dark-desktop.png main-vs-pr=30.1856 main-vs-main=36.617 pr-vs-pr=25.532 canvas-masked-main-vs-pr=31.4261 canvas-masked-main-vs-main=36.617
+register-dark-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=3.19085 canvas-masked-main-vs-main=0
+register-light-desktop.png main-vs-pr=31.8484 main-vs-main=27.3817 pr-vs-pr=36.6824 canvas-masked-main-vs-pr=31.8484 canvas-masked-main-vs-main=27.3817
+register-light-mobile.png main-vs-pr=0 main-vs-main=0 pr-vs-pr=0 canvas-masked-main-vs-pr=1.3817 canvas-masked-main-vs-main=0
