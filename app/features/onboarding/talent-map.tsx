@@ -88,6 +88,8 @@ const markers: COBEOptions["markers"] = [
   { location: [41.0082, 28.9784], size: 0.08 }, // Istanbul, Turkey
 ];
 
+const GLOBE_CONFIG = { markers };
+
 export function TalentMap() {
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -99,7 +101,7 @@ export function TalentMap() {
         prefersReducedMotion={prefersReducedMotion}
         speed={16}
       />
-      <Globe className="my-auto" config={{ markers }} />
+      <Globe className="my-auto" config={GLOBE_CONFIG} />
       <div className="pointer-events-none absolute inset-0 h-full talent-map-vignette" />
       <div className="pointer-events-none absolute inset-0 from-transparent to-background to-70%" />
     </div>

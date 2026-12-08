@@ -30,7 +30,7 @@ export default function OnboardingLayout({ loaderData }: Route.ComponentProps) {
     <main className="relative md:h-screen md:overflow-hidden lg:grid lg:grid-cols-2">
       {/* Left side */}
       <div className="relative hidden h-full flex-col overflow-hidden border-r bg-muted/60 p-10 lg:flex">
-        <div className="absolute inset-0 z-10 bg-linear-to-t from-background to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-background to-transparent" />
         <IconLayoutList className="mr-auto h-5" />
         <div className="z-10 mt-auto">
           <blockquote className="space-y-2">
