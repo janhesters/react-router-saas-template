@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 /**
  * Hook to detect if the user prefers reduced motion.
  * Respects the system preference and updates when it changes.
@@ -10,7 +12,7 @@ export function usePrefersReducedMotion(): boolean {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
     setPrefersReducedMotion(mediaQuery.matches);
 
     const handler = (event: MediaQueryListEvent) =>
