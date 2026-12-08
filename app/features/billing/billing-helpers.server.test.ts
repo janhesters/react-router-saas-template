@@ -1,3 +1,4 @@
+import Stripe from "stripe";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -19,6 +20,7 @@ import {
   getCreateSubscriptionModalProps,
   mapStripeSubscriptionDataToBillingPageProps,
   summarizeStripeEvent,
+  toSafeStripeWebhookErrorMessage,
 } from "./billing-helpers.server";
 import type { BillingPageProps } from "./billing-page";
 import { createStripeCustomerDeletedEventFactory } from "./stripe-event-factories.server";
@@ -436,6 +438,73 @@ describe("summarizeStripeEvent()", () => {
 
       expect(actual).toEqual(expected);
       expect(JSON.stringify(actual)).not.toContain("sentinel");
+    },
+  );
+});
+
+describe("toSafeStripeWebhookErrorMessage()", () => {
+  const signatureError = (message: string) =>
+    new Stripe.errors.StripeSignatureVerificationError(
+      "t=1,v1=signature",
+      "{}",
+      { message },
+    );
+
+  test.each([
+    "No signatures found with expected scheme",
+    "No stripe-signature header value was provided.",
+    "No webhook payload was provided.",
+    "No webhook secret value was provided. It should start with `whsec_`",
+    "Timestamp outside the tolerance zone",
+    "Unable to extract timestamp and signatures from header",
+  ])(
+    "given: the SDK's fixed signature message %s, should: pass it through",
+    (message) => {
+      expect(toSafeStripeWebhookErrorMessage(signatureError(message))).toEqual(
+        `Webhook Error: ${message}`,
+      );
+    },
+  );
+
+  test.each([
+    {
+      message:
+        "Webhook signature verification failed. This request may not have originated from Stripe.\n\nThe signing secret you provided is 23 characters long and ends in `Q7zX`.",
+      name: "a diagnostic naming the configured secret's length and ending",
+    },
+    {
+      message:
+        "Webhook signature verification failed.\n\nThe SHA-256 hash of the body should end in `efdf8e21`.",
+      name: "a diagnostic naming body hashes",
+    },
+    {
+      message:
+        "No signatures found matching the expected signature for payload.\n\nNote: The provided signing secret contains whitespace.",
+      name: "the mismatch message with a note about the configured secret",
+    },
+  ])(
+    "given: $name, should: return the generic mismatch message",
+    ({ message }) => {
+      expect(toSafeStripeWebhookErrorMessage(signatureError(message))).toEqual(
+        "Webhook Error: No signatures found matching the expected signature for payload.",
+      );
+    },
+  );
+
+  test.each([
+    {
+      error: new SyntaxError(
+        'JSON Parse error: Unexpected identifier "ada.sentinel"',
+      ),
+      name: "a parse error quoting the body",
+    },
+    { error: "sentinel-metadata-secret", name: "a thrown string" },
+  ])(
+    "given: $name, should: return the generic payload message",
+    ({ error }) => {
+      expect(toSafeStripeWebhookErrorMessage(error)).toEqual(
+        "Webhook Error: Invalid payload",
+      );
     },
   );
 });

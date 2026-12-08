@@ -38,7 +38,7 @@ const passthroughFetch = (...args: Parameters<typeof fetch>) => fetch(...args);
  *
  * See: https://docs.stripe.com/api/versioning
  */
-export const STRIPE_API_VERSION = "2026-09-30.endive";
+export const STRIPE_API_VERSION = "2026-11-18.endive";
 
 export const stripeAdmin = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: STRIPE_API_VERSION,

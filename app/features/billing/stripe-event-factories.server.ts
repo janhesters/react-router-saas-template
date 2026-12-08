@@ -214,34 +214,81 @@ export const createStripeSubscriptionScheduleUpdatedEventFactory: Factory<
 
 /**
  * A webhook endpoint renders events at the API version it was created with,
- * not at the version this app sends requests with. Until the endpoint moves to
- * `STRIPE_API_VERSION`, Stripe keeps delivering the shapes below. They are the
- * `2026-08-26.dahlia` objects that stripe 22 described: the current factories
- * without the fields that `2026-09-30.endive` added.
+ * not at the version this app sends requests with. Endpoints created for
+ * stripe 23.0 use `2026-09-30.endive`. Its objects lack what later Endive
+ * releases added: a subscription schedule's `pause_schedules`, a product
+ * marketing feature's `loss_message`, and a checkout session's
+ * `automatic_tax.address_collection_precision`.
+ */
+export const FIRST_ENDIVE_API_VERSION = "2026-09-30.endive";
+
+/**
+ * Endpoints created before stripe 23 use `2026-08-26.dahlia`. Its objects are
+ * the `2026-09-30.endive` objects without the fields that Endive added.
  */
 export const PREVIOUS_STRIPE_API_VERSION = "2026-08-26.dahlia";
 
 /**
- * Relabels an event and replaces its object with an older-version object.
+ * Relabels an event and replaces its object with an object of that version.
  */
-export const toPreviousApiEvent = <Event extends Stripe.Event, PreviousObject>(
-  event: Event,
-  object: PreviousObject,
-) => ({
-  ...event,
-  api_version: PREVIOUS_STRIPE_API_VERSION,
-  data: { ...event.data, object },
+export const toApiVersionEvent =
+  (apiVersion: string) =>
+  <Event extends Stripe.Event, VersionedObject>(
+    event: Event,
+    object: VersionedObject,
+  ) => ({
+    ...event,
+    api_version: apiVersion,
+    data: { ...event.data, object },
+  });
+
+export const toFirstEndiveEvent = toApiVersionEvent(FIRST_ENDIVE_API_VERSION);
+
+export const toPreviousApiEvent = toApiVersionEvent(
+  PREVIOUS_STRIPE_API_VERSION,
+);
+
+export const toFirstEndiveCheckoutSession = ({
+  automatic_tax: {
+    address_collection_precision: _addressCollectionPrecision,
+    ...automaticTax
+  },
+  ...session
+}: Stripe.Checkout.Session) => ({ ...session, automatic_tax: automaticTax });
+
+export const toFirstEndiveProduct = ({
+  marketing_features,
+  ...product
+}: Stripe.Product) => ({
+  ...product,
+  marketing_features: marketing_features.map(
+    ({ loss_message: _lossMessage, ...feature }) => feature,
+  ),
 });
 
-export const toPreviousApiCheckoutSession = ({
-  allowed_payment_method_types: _allowedPaymentMethodTypes,
-  ...session
-}: Stripe.Checkout.Session) => session;
+export const toFirstEndiveSubscriptionSchedule = ({
+  pause_schedules: _pauseSchedules,
+  ...schedule
+}: Stripe.SubscriptionSchedule) => schedule;
 
-export const toPreviousApiProduct = ({
-  tax_details: _taxDetails,
-  ...product
-}: Stripe.Product) => product;
+export const toPreviousApiCheckoutSession = (
+  session: Stripe.Checkout.Session,
+) => {
+  const {
+    allowed_payment_method_types: _allowedPaymentMethodTypes,
+    ...previous
+  } = toFirstEndiveCheckoutSession(session);
+  return previous;
+};
+
+export const toPreviousApiProduct = (product: Stripe.Product) => {
+  const { tax_details: _taxDetails, ...previous } =
+    toFirstEndiveProduct(product);
+  return previous;
+};
+
+export const toPreviousApiSubscriptionSchedule =
+  toFirstEndiveSubscriptionSchedule;
 
 export const toPreviousApiSubscription = ({
   items,

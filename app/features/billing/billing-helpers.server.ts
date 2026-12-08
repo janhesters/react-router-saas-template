@@ -205,3 +205,44 @@ export const summarizeStripeEvent = ({
   ...(typeof id === "string" && { id }),
   ...(typeof type === "string" && { type }),
 });
+
+const safeSignatureMessages = new Set([
+  "No signatures found with expected scheme",
+  "No stripe-signature header value was provided.",
+  "No webhook payload was provided.",
+  "No webhook secret value was provided. It should start with `whsec_`",
+  "Timestamp outside the tolerance zone",
+  "Unable to extract timestamp and signatures from header",
+]);
+
+const signatureMismatchMessage =
+  "No signatures found matching the expected signature for payload.";
+
+/**
+ * Turns an error from verifying a Stripe webhook into a message the route may
+ * send to whoever made the request.
+ *
+ * Since stripe 23.2, a failed signature check can describe the configured
+ * signing secret's length and last four characters, prompted by fields the
+ * caller controls in the `stripe-signature` header. So only the SDK's fixed
+ * messages pass through. Every other signature failure becomes the generic
+ * mismatch message, and every other error, such as a body which is not JSON,
+ * becomes a generic payload message.
+ */
+export const toSafeStripeWebhookErrorMessage = (error: unknown) => {
+  const isSignatureError =
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "StripeSignatureVerificationError";
+
+  if (!isSignatureError) return "Webhook Error: Invalid payload";
+
+  const message = "message" in error ? error.message : undefined;
+
+  return `Webhook Error: ${
+    typeof message === "string" && safeSignatureMessages.has(message)
+      ? message
+      : signatureMismatchMessage
+  }`;
+};
