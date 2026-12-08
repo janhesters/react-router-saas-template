@@ -15,6 +15,7 @@ import {
   interruptedStripeResponse,
   stripeHandlers,
 } from "~/test/mocks/handlers/stripe";
+import { supabaseAuthHandlers } from "~/test/mocks/handlers/supabase/auth";
 import { setupMockServerLifecycle } from "~/test/msw-test-utils";
 import { setupUserWithTrialOrgAndAddAsMember } from "~/test/server-test-utils";
 import { prisma } from "~/utils/database.server";
@@ -69,6 +70,23 @@ describe("account provider cleanup", () => {
         target: randomUUID(),
       }),
     ).rejects.toEqual(error);
+  });
+
+  test("given: the local Supabase Auth mock, should: delete the Auth user through the admin API", async () => {
+    server.use(...supabaseAuthHandlers);
+    const target = randomUUID();
+    const requests: string[] = [];
+    server.events.on("request:start", ({ request }) => {
+      requests.push(`${request.method} ${new URL(request.url).pathname}`);
+    });
+    onTestFinished(() => {
+      server.events.removeAllListeners();
+    });
+
+    await expect(
+      cleanupAccountDeletionResource({ kind: "authUser", target }),
+    ).resolves.toEqual(undefined);
+    expect(requests).toContain(`DELETE /auth/v1/admin/users/${target}`);
   });
 
   test("given: an invalid avatar cleanup target, should: reject without sending storage requests", async () => {
