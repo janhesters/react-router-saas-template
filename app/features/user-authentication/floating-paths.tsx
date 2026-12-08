@@ -42,8 +42,8 @@ export function FloatingPaths({ position }: { position: number }) {
             d={path.d}
             initial={
               prefersReducedMotion
-                ? { opacity: 0.4, pathLength: 0.8 }
-                : { opacity: 0.6, pathLength: 0.3 }
+                ? { opacity: 0.4, pathLength: 0.8, pathSpacing: 1 }
+                : { opacity: 0.6, pathLength: 0.3, pathSpacing: 1 }
             }
             key={path.id}
             stroke="currentColor"

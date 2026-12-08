@@ -74,7 +74,7 @@
     "i18next-fetch-backend": "8.0.0",
     "input-otp": "1.5.0",
     "isbot": "5.2.5",
-    "motion": "14.14.0",
+    "motion": "15.0.2",
     "pg": "8.23.1",
     "pretty-cache-header": "1.0.0",
     "prisma": "7.10.1",
