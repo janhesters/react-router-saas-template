@@ -369,6 +369,27 @@ const logoutMock = http.post(
   },
 );
 
+// supabase.auth.admin.getUserById, which supabase.auth.admin.deleteUser also
+// calls before it deletes the user.
+
+const getUserByIdMock = http.get(
+  `${process.env.VITE_SUPABASE_URL}/auth/v1/admin/users/:id`,
+  ({ params, request }) => {
+    const authHeader = request.headers.get("Authorization");
+
+    if (!authHeader?.startsWith("Bearer ")) {
+      return HttpResponse.json(
+        { message: "JWT token is missing" },
+        { status: 401 },
+      );
+    }
+
+    const id = String(params.id);
+
+    return HttpResponse.json(createPopulatedSupabaseUser({ id }));
+  },
+);
+
 // supabase.auth.admin.deleteUser
 
 const deleteUserMock = http.delete(
@@ -415,5 +436,6 @@ export const supabaseAuthHandlers: RequestHandler[] = [
   verifyOtpMock,
   exchangeCodeForSessionMock,
   logoutMock,
+  getUserByIdMock,
   deleteUserMock,
 ];
