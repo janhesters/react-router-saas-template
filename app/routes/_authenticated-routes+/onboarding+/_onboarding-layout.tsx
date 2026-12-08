@@ -6,8 +6,11 @@ import type { Route } from "./+types/_onboarding-layout";
 import { TalentMap } from "~/features/onboarding/talent-map";
 import { authMiddleware } from "~/features/user-authentication/user-authentication-middleware.server";
 import { cn } from "~/lib/utils";
+import { interFontPreloads } from "~/utils/font-preloads";
 
 export const middleware = [authMiddleware];
+
+export const links: Route.LinksFunction = () => interFontPreloads;
 
 /**
  * Loader for the onboarding layout.
