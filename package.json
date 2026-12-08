@@ -29,6 +29,7 @@
     "test:db:seed": "bun scripts/run-with-test-database.ts bun ./prisma/seed.ts",
     "test:e2e": "bun scripts/run-with-test-database.ts bunx playwright test",
     "test:e2e:ui": "bun scripts/run-with-test-database.ts bunx playwright test --ui",
+    "test:e2e:webgl": "bun scripts/run-with-test-database.ts bunx playwright test -c playwright.webgl.config.ts",
     "test:watch": "bun scripts/run-with-test-database.ts bunx vitest --reporter=verbose",
     "typecheck": "bun run typegen && tsc",
     "typegen": "bun run typegen:router && bun run typegen:prisma",
