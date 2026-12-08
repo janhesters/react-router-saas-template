@@ -5,6 +5,9 @@ import { href, Link, Outlet, useMatch } from "react-router";
 import type { Route } from "./+types/_user-authentication-layout";
 import { buttonVariants } from "~/components/ui/button";
 import { FloatingPaths } from "~/features/user-authentication/floating-paths";
+import { interFontPreloads } from "~/utils/font-preloads";
+
+export const links: Route.LinksFunction = () => interFontPreloads;
 
 /**
  * Loader for the auth layout.
