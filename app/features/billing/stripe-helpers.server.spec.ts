@@ -25,7 +25,7 @@ import { prisma } from "~/utils/database.server";
 const server = setupMockServerLifecycle(...stripeHandlers);
 const stripeUrl = "https://api.stripe.com/v1";
 const baseUrl = "https://app.example.com";
-const endive = "2026-09-30.endive";
+const pinnedApiVersion = "2026-11-18.endive";
 
 type CapturedRequest = {
   idempotencyKey: string | null;
@@ -78,14 +78,14 @@ describe("Stripe requests", () => {
     expect(customerRequest).toMatchObject({
       idempotencyKey: `organization:${organization.id}:customer`,
       path: "/v1/customers",
-      version: endive,
+      version: pinnedApiVersion,
     });
     expect(
       Object.fromEntries(customerRequest?.parameters.entries() ?? []),
     ).toEqual({ "metadata[organizationId]": organization.id });
     expect(checkoutRequest).toMatchObject({
       path: "/v1/checkout/sessions",
-      version: endive,
+      version: pinnedApiVersion,
     });
     const billingUrl = `${baseUrl}/organizations/${organization.slug}/settings/billing`;
     const metadata = {
@@ -165,9 +165,9 @@ describe("Stripe requests", () => {
     });
 
     expect(requests.map(({ version }) => version)).toEqual([
-      endive,
-      endive,
-      endive,
+      pinnedApiVersion,
+      pinnedApiVersion,
+      pinnedApiVersion,
     ]);
     expect(
       requests.map(({ parameters }) => Object.fromEntries(parameters)),
@@ -203,8 +203,21 @@ describe("Stripe requests", () => {
       end_date: now + 40 * day,
       start_date: now + 10 * day,
     });
+    // A pause the customer scheduled must survive the seat change, so the
+    // update must not send `pause_schedules`, which would replace it.
     const schedule = createStripeSubscriptionScheduleFactory({
       id: "sub_sched_seats",
+      pause_schedules: [
+        {
+          key: "pause_seats",
+          pause: {
+            pause_at: now + 20 * day,
+            settings: null,
+            status: { type: "scheduled" },
+          },
+          resume: null,
+        },
+      ],
       phases: [currentPhase, futurePhase],
     });
     const requests: CapturedRequest[] = [];
@@ -241,16 +254,20 @@ describe("Stripe requests", () => {
     expect(
       requests.map(({ method, path, version }) => ({ method, path, version })),
     ).toEqual([
-      { method: "POST", path: "/v1/subscriptions/sub_seats", version: endive },
+      {
+        method: "POST",
+        path: "/v1/subscriptions/sub_seats",
+        version: pinnedApiVersion,
+      },
       {
         method: "GET",
         path: `/v1/subscription_schedules/${schedule.id}`,
-        version: endive,
+        version: pinnedApiVersion,
       },
       {
         method: "POST",
         path: `/v1/subscription_schedules/${schedule.id}`,
-        version: endive,
+        version: pinnedApiVersion,
       },
     ]);
     expect(Object.fromEntries(requests[0]?.parameters ?? [])).toEqual({

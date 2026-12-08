@@ -1,5 +1,8 @@
 import type { Route } from "./+types/stripe.webhooks";
-import { summarizeStripeEvent } from "~/features/billing/billing-helpers.server";
+import {
+  summarizeStripeEvent,
+  toSafeStripeWebhookErrorMessage,
+} from "~/features/billing/billing-helpers.server";
 import { stripeAdmin } from "~/features/billing/stripe-admin.server";
 import {
   handleStripeChargeDisputeClosedEvent,
@@ -19,7 +22,6 @@ import {
   handleStripeSubscriptionScheduleExpiringEvent,
   handleStripeSubscriptionScheduleUpdatedEvent,
 } from "~/features/billing/stripe-event-handlers.server";
-import { getErrorMessage } from "~/utils/get-error-message";
 
 const json = (payload: unknown, init?: ResponseInit) =>
   Response.json(payload, {
@@ -142,6 +144,6 @@ export async function action({ request }: Route.ActionArgs) {
       }
     }
   } catch (error) {
-    return badRequest({ error: `Webhook Error: ${getErrorMessage(error)}` });
+    return badRequest({ error: toSafeStripeWebhookErrorMessage(error) });
   }
 }

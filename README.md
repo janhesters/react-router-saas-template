@@ -391,17 +391,18 @@ You can manage your products and prices in the Stripe Dashboard.
 
 #### API version
 
-The app uses the `stripe` SDK 23.0.1. Every request it sends to Stripe uses the
-API version `2026-09-30.endive`. `STRIPE_API_VERSION` in
+The app uses the `stripe` SDK 23.2.0. Every request it sends to Stripe uses the
+API version `2026-11-18.endive`. `STRIPE_API_VERSION` in
 `app/features/billing/stripe-admin.server.ts` sets it. That is the version the
 SDK's TypeScript types describe. Your account's default API version does not
 change these requests.
 
 Webhook events work differently. Stripe formats each event in the API version
 of the endpoint that receives it, not in the version of the app's requests. The
-webhook handlers read only fields that both `2026-09-30.endive` and the previous
-`2026-08-26.dahlia` contain. The tests send events in both shapes, so an
-endpoint on either version keeps working after you deploy.
+webhook handlers read only fields that `2026-11-18.endive`, the first Endive
+version `2026-09-30.endive`, and the previous `2026-08-26.dahlia` all contain.
+The tests send events in all three shapes, so an endpoint on any of these
+versions keeps working after you deploy.
 
 When you upgrade `stripe`, type checking fails at `STRIPE_API_VERSION` until
 you set it to the new SDK's version. Read the SDK and API changelogs, then
@@ -409,7 +410,7 @@ adapt the handlers, factories, and tests to what changed.
 
 Locally, `stripe listen` formats events in your account's default API version.
 Add `--latest` to get the newest API version. That matches `STRIPE_API_VERSION`
-while `2026-09-30.endive` is Stripe's newest version:
+while `2026-11-18.endive` is Stripe's newest version:
 
 ```bash
 stripe listen --latest --forward-to http://localhost:3000/api/v1/stripe/webhooks
@@ -418,12 +419,13 @@ stripe listen --latest --forward-to http://localhost:3000/api/v1/stripe/webhooks
 ##### Keep a deployed webhook endpoint on its version
 
 Deploying this version needs no change to an existing webhook endpoint. Keep
-the endpoint, its API version, and its `STRIPE_WEBHOOK_SECRET`. When you create
-a new endpoint, choose the API version `2026-09-30.endive`.
+the endpoint, its API version, and its `STRIPE_WEBHOOK_SECRET`. An endpoint on
+`2026-09-30.endive` or `2026-08-26.dahlia` keeps working. When you create a new
+endpoint, choose the API version `2026-11-18.endive`.
 
-Don't move an existing endpoint to Endive by adding a second endpoint yet.
-Stripe can't change an endpoint's API version, so a move needs a second endpoint
-with its own signing secret, and the app checks only one secret:
+Don't move an existing endpoint to a newer version by adding a second endpoint
+yet. Stripe can't change an endpoint's API version, so a move needs a second
+endpoint with its own signing secret, and the app checks only one secret:
 
 - While both endpoints exist, Stripe queues every delivery that the app
   rejects and retries it later, in any order. A delayed
@@ -440,6 +442,17 @@ isn't in charge, and resolving the old endpoint's failed deliveries before you
 disable it. Stripe's
 [webhook versioning guide](https://docs.stripe.com/webhooks/versioning) shows
 how to run both endpoints side by side.
+
+##### When a signature check fails
+
+Since `stripe` 23.2.0, the SDK can explain a failed signature check in detail,
+such as the length and last four characters of the configured signing secret.
+The webhook route never sends that detail back, because anyone can call it. It
+answers every failed check with a fixed message, such as `No signatures found
+matching the expected signature for payload.`, and logs nothing. When Stripe's
+Dashboard shows that answer for your endpoint, compare the endpoint's signing
+secret in the Dashboard with `STRIPE_WEBHOOK_SECRET`. Also make sure nothing
+between Stripe and the app changes the request body.
 
 #### Pricing
 

@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
 import { http } from "msw/http";
+import type Stripe from "stripe";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 
 import { action, loader } from "./stripe.webhooks";
@@ -15,11 +17,20 @@ import {
   createStripeCustomerSubscriptionUpdatedEventFactory,
   createStripeEventFactory,
   createStripeProductCreatedEventFactory,
+  createStripeSubscriptionScheduleCreatedEventFactory,
+  createStripeSubscriptionScheduleUpdatedEventFactory,
+  FIRST_ENDIVE_API_VERSION,
   PREVIOUS_STRIPE_API_VERSION,
+  toApiVersionEvent,
+  toFirstEndiveCheckoutSession,
+  toFirstEndiveEvent,
+  toFirstEndiveProduct,
+  toFirstEndiveSubscriptionSchedule,
   toPreviousApiCheckoutSession,
   toPreviousApiEvent,
   toPreviousApiProduct,
   toPreviousApiSubscription,
+  toPreviousApiSubscriptionSchedule,
 } from "~/features/billing/stripe-event-factories.server";
 import {
   createStripeCheckoutSessionFactory,
@@ -28,6 +39,8 @@ import {
   createStripeProductFactory,
   createStripeSubscriptionFactory,
   createStripeSubscriptionItemFactory,
+  createStripeSubscriptionScheduleFactory,
+  createStripeSubscriptionSchedulePhaseFactory,
 } from "~/features/billing/stripe-factories.server";
 import { createPopulatedOrganization } from "~/features/organizations/organizations-factories.server";
 import { captureConsole } from "~/test/console-test-utils";
@@ -46,28 +59,64 @@ const pattern = "/api/v1/stripe/webhooks";
 const stripeUrl = "https://api.stripe.com/v1";
 const signingSecret = "whsec_route_test_secret";
 
+type SignatureDiagnostics = {
+  destination?: string;
+  payload?: string;
+  secret?: string;
+};
+
 function signedRequest({
+  body,
+  diagnostics = {},
   payload,
   secret = signingSecret,
   timestamp,
 }: {
+  body?: string;
+  diagnostics?: SignatureDiagnostics;
   payload: string;
   secret?: string;
   timestamp?: number;
 }) {
   return new Request(url, {
-    body: payload,
+    body: body ?? payload,
     headers: {
       // Stripe signs the raw JSON body, so the route must verify that text.
-      "stripe-signature": stripeAdmin.webhooks.generateTestHeaderString({
-        payload,
-        secret,
-        timestamp,
-      }),
+      "stripe-signature": [
+        stripeAdmin.webhooks.generateTestHeaderString({
+          payload,
+          secret,
+          timestamp,
+        }),
+        ...Object.entries(diagnostics).map(([key, value]) => `${key}=${value}`),
+      ].join(","),
     },
     method: "POST",
   });
 }
+
+/**
+ * The fields Stripe adds to the signature header to help diagnose a failed
+ * check: the endpoint's masked secret, its ID, and the end of the body's
+ * SHA-256 hash.
+ */
+const signatureDiagnosticsFor = ({
+  body,
+  secret,
+}: {
+  body: string;
+  secret: string;
+}): SignatureDiagnostics => ({
+  destination: "we_template_endpoint",
+  payload: createHash("sha256").update(body).digest("hex").slice(-8),
+  secret: `whsec_${"*".repeat(secret.length - 10)}${secret.slice(-4)}`,
+});
+
+const safeSignatureMismatch = {
+  error:
+    "Webhook Error: No signatures found matching the expected signature for payload.",
+  message: "Bad Request",
+};
 
 async function sendWebhook(request: Request) {
   const params = {};
@@ -341,6 +390,75 @@ describe(`${pattern} route action`, () => {
       },
     );
 
+    test.each([
+      {
+        name: "a request signed with another secret, whose diagnostics mask that secret",
+        request: (payload: string) => {
+          const secret = "whsec_someone_else_entirely";
+          return signedRequest({
+            diagnostics: signatureDiagnosticsFor({ body: payload, secret }),
+            payload,
+            secret,
+          });
+        },
+      },
+      {
+        name: "a request signed with another secret of the same length and a different ending",
+        request: (payload: string) => {
+          const secret = `${signingSecret.slice(0, -4)}XXXX`;
+          return signedRequest({
+            diagnostics: signatureDiagnosticsFor({ body: payload, secret }),
+            payload,
+            secret,
+          });
+        },
+      },
+      {
+        name: "a body changed after signing, whose diagnostics hash the signed body",
+        request: (payload: string) =>
+          signedRequest({
+            body: payload.replace("Private Plan", "Altered Plan"),
+            diagnostics: {
+              destination: "we_template_endpoint",
+              payload: signatureDiagnosticsFor({
+                body: payload,
+                secret: signingSecret,
+              }).payload,
+            },
+            payload,
+          }),
+      },
+    ])(
+      "given: $name, should: reject it with the generic message, without the configured secret's length or ending",
+      async ({ request }) => {
+        vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
+        const logs = captureConsole();
+        const product = createStripeProductFactory({
+          metadata: { max_seats: "1" },
+          name: "Private Plan",
+        });
+        const payload = JSON.stringify(
+          createStripeProductCreatedEventFactory({ data: { object: product } }),
+        );
+
+        const response = await sendWebhook(request(payload));
+
+        expect(response.status).toEqual(400);
+        const body: unknown = await response.json();
+        expect(body).toEqual(safeSignatureMismatch);
+        expect(JSON.stringify(body)).not.toContain(signingSecret.slice(-4));
+        expect(JSON.stringify(body)).not.toContain(
+          String(signingSecret.length),
+        );
+        expect(
+          await prisma.stripeProduct.findUnique({
+            where: { stripeId: product.id },
+          }),
+        ).toBeNull();
+        expect(logs.calls).toEqual([]);
+      },
+    );
+
     test("given: a signature four minutes old, should: still accept it", async () => {
       vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
       const product = createStripeProductFactory({
@@ -394,7 +512,7 @@ describe(`${pattern} route action`, () => {
 
       expect(response.status).toEqual(400);
       expect(await response.json()).toEqual({
-        error: expect.stringContaining("Webhook Error: "),
+        error: "Webhook Error: Invalid payload",
         message: "Bad Request",
       });
       expect(logs.calls).toEqual([]);
@@ -791,4 +909,258 @@ describe(`${pattern} route action`, () => {
       expect(saved.trialEnd.getTime()).toBeLessThanOrEqual(Date.now());
     });
   });
+
+  describe.each([
+    {
+      apiVersion: STRIPE_API_VERSION,
+      toCheckoutSession: (session: Stripe.Checkout.Session): object => session,
+      toEvent: toApiVersionEvent(STRIPE_API_VERSION),
+      toProduct: (product: Stripe.Product): object => product,
+      toSchedule: (schedule: Stripe.SubscriptionSchedule): object => schedule,
+      toSubscription: (subscription: Stripe.Subscription): object =>
+        subscription,
+    },
+    {
+      apiVersion: FIRST_ENDIVE_API_VERSION,
+      toCheckoutSession: toFirstEndiveCheckoutSession,
+      toEvent: toFirstEndiveEvent,
+      toProduct: toFirstEndiveProduct,
+      toSchedule: toFirstEndiveSubscriptionSchedule,
+      toSubscription: (subscription: Stripe.Subscription): object =>
+        subscription,
+    },
+    {
+      apiVersion: PREVIOUS_STRIPE_API_VERSION,
+      toCheckoutSession: toPreviousApiCheckoutSession,
+      toEvent: toPreviousApiEvent,
+      toProduct: toPreviousApiProduct,
+      toSchedule: toPreviousApiSubscriptionSchedule,
+      toSubscription: toPreviousApiSubscription,
+    },
+  ])(
+    "events from an endpoint on $apiVersion",
+    ({
+      apiVersion,
+      toCheckoutSession,
+      toEvent,
+      toProduct,
+      toSchedule,
+      toSubscription,
+    }) => {
+      const createProduct = () =>
+        createStripeProductFactory({
+          marketing_features: [
+            {
+              loss_message: "Downgrading removes your audit log.",
+              name: "Audit log",
+            },
+          ],
+          metadata: { max_seats: "5" },
+          name: "Startup Plan",
+          tax_details: {
+            performance_location: null,
+            tax_code: "txcd_10103001",
+          },
+        });
+
+      test("given: a correctly signed 'product.created' event with Stripe's signature diagnostics, should: save the product", async () => {
+        vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
+        const product = createProduct();
+        onTestFinished(async () => {
+          await prisma.stripeProduct.deleteMany({
+            where: { stripeId: product.id },
+          });
+        });
+        const payload = JSON.stringify(
+          toEvent(createStripeProductCreatedEventFactory(), toProduct(product)),
+        );
+
+        const response = await sendWebhook(
+          signedRequest({
+            diagnostics: signatureDiagnosticsFor({
+              body: payload,
+              secret: signingSecret,
+            }),
+            payload,
+          }),
+        );
+
+        expect(JSON.parse(payload)).toMatchObject({ api_version: apiVersion });
+        expect(response.status).toEqual(200);
+        expect(await response.json()).toEqual({ message: "OK" });
+        expect(
+          await prisma.stripeProduct.findUnique({
+            where: { stripeId: product.id },
+          }),
+        ).toEqual({
+          active: true,
+          maxSeats: 5,
+          name: "Startup Plan",
+          stripeId: product.id,
+        });
+      });
+
+      test("given: a 'product.created' event signed with another endpoint's secret, should: reject it with the generic message without saving or logging it", async () => {
+        vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
+        const logs = captureConsole();
+        const product = createProduct();
+        const payload = JSON.stringify(
+          toEvent(createStripeProductCreatedEventFactory(), toProduct(product)),
+        );
+        const otherSecret = "whsec_another_endpoint_secret";
+
+        const response = await sendWebhook(
+          signedRequest({
+            diagnostics: signatureDiagnosticsFor({
+              body: payload,
+              secret: otherSecret,
+            }),
+            payload,
+            secret: otherSecret,
+          }),
+        );
+
+        expect(response.status).toEqual(400);
+        expect(await response.json()).toEqual(safeSignatureMismatch);
+        expect(
+          await prisma.stripeProduct.findUnique({
+            where: { stripeId: product.id },
+          }),
+        ).toBeNull();
+        expect(logs.calls).toEqual([]);
+      });
+
+      test("given: subscription schedule events with a late repeated creation, should: keep the updated phases and log only the repeat's ID and type", async () => {
+        vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
+        const { price, subscription } = await createSubscriptionFixture();
+        await sendWebhook(
+          signedRequest({
+            payload: JSON.stringify(
+              toEvent(
+                createStripeCustomerSubscriptionCreatedEventFactory(),
+                toSubscription(subscription),
+              ),
+            ),
+          }),
+        );
+        const now = Math.floor(Date.now() / 1000);
+        const day = 86_400;
+        const createSchedule = (quantity: number) =>
+          createStripeSubscriptionScheduleFactory({
+            customer: subscription.customer,
+            id: `sub_sched_${subscription.id}`,
+            metadata: { internalNote: privateDetails.metadataSecret },
+            pause_schedules: [
+              {
+                key: "pause_holiday",
+                pause: {
+                  pause_at: now + 20 * day,
+                  settings: null,
+                  status: { type: "scheduled" },
+                },
+                resume: null,
+              },
+            ],
+            phases: [
+              createStripeSubscriptionSchedulePhaseFactory({
+                end_date: now + 30 * day,
+                items: [
+                  {
+                    billing_thresholds: null,
+                    discounts: [],
+                    metadata: {},
+                    plan: price.id,
+                    price: price.id,
+                    quantity,
+                    tax_rates: [],
+                  },
+                ],
+                start_date: now,
+              }),
+            ],
+            subscription: subscription.id,
+          });
+        const created = toEvent(
+          createStripeSubscriptionScheduleCreatedEventFactory(),
+          toSchedule(createSchedule(2)),
+        );
+        const updated = toEvent(
+          createStripeSubscriptionScheduleUpdatedEventFactory(),
+          toSchedule(createSchedule(4)),
+        );
+        const logs = captureConsole();
+
+        const responses = [
+          await sendWebhook(
+            signedRequest({ payload: JSON.stringify(created) }),
+          ),
+          await sendWebhook(
+            signedRequest({ payload: JSON.stringify(updated) }),
+          ),
+          await sendWebhook(
+            signedRequest({ payload: JSON.stringify(created) }),
+          ),
+        ];
+
+        expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+        expect(
+          await prisma.stripeSubscriptionSchedule.findUnique({
+            include: { phases: true },
+            where: { stripeId: `sub_sched_${subscription.id}` },
+          }),
+        ).toMatchObject({
+          phases: [{ priceId: price.id, quantity: 4 }],
+          subscriptionId: subscription.id,
+        });
+        expectNoPrivateDetails(logs.output());
+        expect(logs.calls).toEqual([
+          [
+            "error",
+            "Error creating Stripe subscription schedule",
+            { id: created.id, type: "subscription_schedule.created" },
+          ],
+        ]);
+      });
+
+      test("given: the same 'checkout.session.completed' event delivered twice, should: link the customer and end the trial", async () => {
+        vi.stubEnv("STRIPE_WEBHOOK_SECRET", signingSecret);
+        const { organization } = await setupUserWithTrialOrgAndAddAsMember({
+          organization: createPopulatedOrganization({
+            stripeCustomerId: null,
+          }),
+        });
+        const session = createStripeCheckoutSessionFactory({
+          customer: `cus_${createId()}`,
+          metadata: { organizationId: organization.id },
+        });
+        const payload = JSON.stringify(
+          toEvent(
+            createStripeCheckoutSessionCompletedEventFactory(),
+            toCheckoutSession({
+              ...session,
+              automatic_tax: {
+                ...session.automatic_tax,
+                address_collection_precision: "minimal",
+              },
+            }),
+          ),
+        );
+
+        const responses = [
+          await sendWebhook(signedRequest({ payload })),
+          await sendWebhook(signedRequest({ payload })),
+        ];
+
+        expect(responses.map(({ status }) => status)).toEqual([200, 200]);
+        const saved = await prisma.organization.findUniqueOrThrow({
+          where: { id: organization.id },
+        });
+        expect(saved).toMatchObject({
+          billingEmail: session.customer_details?.email,
+          stripeCustomerId: session.customer,
+        });
+        expect(saved.trialEnd.getTime()).toBeLessThanOrEqual(Date.now());
+      });
+    },
+  );
 });
