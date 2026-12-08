@@ -7,7 +7,7 @@ FROM oven/bun:1.4.5-debian AS base
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends libatomic1 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=node:26.12.1-trixie-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26.14.0-trixie-slim /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 
 FROM base AS build-env

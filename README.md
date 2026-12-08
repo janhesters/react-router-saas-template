@@ -57,7 +57,7 @@ when you update the template and change or amend its code.
 
 ## Getting started
 
-Install [Node.js 26.12.1](https://nodejs.org/en/download) and
+Install [Node.js 26.14.0](https://nodejs.org/en/download) and
 [Bun 1.4.5](https://bun.com/docs/installation). The repository pins Node in
 `.node-version` and Bun in `mise.toml`, so [Mise](https://mise.jdx.dev) users
 get the right Bun from the repository root. `.bun-version` repeats the Bun
@@ -1224,7 +1224,7 @@ containers racing to change the database during a scaled deployment.
 ### Docker deployment
 
 The Docker image uses Bun 1.4.5 for dependency installation and package
-scripts. It includes Node.js 26.12.1 for React's streaming server renderer.
+scripts. It includes Node.js 26.14.0 for React's streaming server renderer.
 
 Build the image with your public URL, apply migrations once, and start the
 server:
