@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import type { CancelOrModifySubscriptionModalContentProps } from "./cancel-or-modify-subscription-modal-content";
 import { CancelOrModifySubscriptionModalContent } from "./cancel-or-modify-subscription-modal-content";
+import { TEST_PLAN_PRICES } from "~/test/billing-test-prices";
 import {
   createRoutesStub,
   render,
@@ -19,6 +20,8 @@ const createProps: Factory<CancelOrModifySubscriptionModalContentProps> = ({
   isSwitchingToLow = false,
   isSwitchingToMid = false,
   onCancelSubscriptionClick = vi.fn(),
+  planPrices = TEST_PLAN_PRICES,
+  termsUrl = "https://example.com/terms",
 } = {}) => ({
   canCancelSubscription,
   currentTier,
@@ -27,6 +30,8 @@ const createProps: Factory<CancelOrModifySubscriptionModalContentProps> = ({
   isSwitchingToLow,
   isSwitchingToMid,
   onCancelSubscriptionClick,
+  planPrices,
+  termsUrl,
 });
 
 describe("CancelOrModifySubscriptionModalContent component", () => {
@@ -57,7 +62,7 @@ describe("CancelOrModifySubscriptionModalContent component", () => {
 
     // Verify save monthly message appears only on annual tab
     const saveMonthlyText = screen.getByText(
-      /save up to 20% on the annual plan/i,
+      /save up to 18% on the annual plan/i,
     );
     expect(saveMonthlyText).toBeInTheDocument();
 
@@ -303,4 +308,41 @@ describe("CancelOrModifySubscriptionModalContent component", () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  test("given: an active subscriber opens plan management, should: display auto-renewal terms and a terms of service link next to plan switch buttons", async () => {
+    const user = userEvent.setup();
+    const props = createProps({
+      currentTier: "mid",
+      currentTierInterval: "annual",
+    });
+    const RouterStub = createRoutesStub([
+      {
+        Component: () => <CancelOrModifySubscriptionModalContent {...props} />,
+        path: "/",
+      },
+    ]);
+
+    render(<RouterStub initialEntries={["/"]} />);
+
+    expect(
+      screen.getByText(
+        /plan changes continue your automatically renewing subscription/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /terms of service/i }),
+    ).toHaveAttribute("href", "https://example.com/terms");
+    expect(
+      screen.getByText(
+        /billed annually \(\$540\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("tab", { name: /monthly/i }));
+    expect(
+      screen.getByText(
+        /billed monthly \(\$55\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
+  });
 });

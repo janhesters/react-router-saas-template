@@ -59,9 +59,15 @@ test.describe("pricing page", () => {
       "true",
     );
 
-    // Verify annual prices
+    // Verify annual prices and renewal terms
     await expect(page.getByText("$25 /user per month")).toBeVisible();
     await expect(page.getByText("$45 /user per month")).toBeVisible();
+    await expect(
+      page.getByText(/billed annually \(\$300\/user\/year\)/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/billed annually \(\$540\/user\/year\)/i),
+    ).toBeVisible();
 
     // Switch to monthly
     await page.getByRole("tab", { name: /monthly/i }).click();
@@ -70,13 +76,19 @@ test.describe("pricing page", () => {
       "true",
     );
 
-    // Verify monthly prices
+    // Verify monthly prices and renewal terms
     await expect(page.getByText("$30 /user per month")).toBeVisible();
     await expect(page.getByText("$55 /user per month")).toBeVisible();
+    await expect(
+      page.getByText(/billed monthly \(\$30\/user\/month\)/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/billed monthly \(\$55\/user\/month\)/i),
+    ).toBeVisible();
 
     // Check save annually message appears only on monthly tab
     const saveAnnuallyText = page.getByText(
-      /save up to 20% on the annual plan/i,
+      /save up to 18% on the annual plan/i,
     );
     await expect(saveAnnuallyText).toBeVisible();
 

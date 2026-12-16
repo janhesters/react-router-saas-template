@@ -1,6 +1,9 @@
 import { href } from "react-router";
 import type Stripe from "stripe";
 
+import type { StripeBillingInterval } from "./billing-helpers";
+import { getCheckoutRenewalTermsMessage } from "./billing-helpers";
+import { getBillingTermsUrl } from "./billing-terms.server";
 import { stripeAdmin } from "~/features/billing/stripe-admin.server";
 import { withOrganizationMutationLock } from "~/features/organizations/deletion/organization-mutation-lock.server";
 import type { Organization, UserAccount } from "~/generated/client";
@@ -20,17 +23,26 @@ import { prisma } from "~/utils/database.server";
  */
 export async function createStripeCheckoutSession({
   baseUrl,
+  interval,
+  language,
   organizationId,
   priceId,
   purchasedById,
   seatsUsed,
 }: {
   baseUrl: string;
+  interval?: StripeBillingInterval;
+  language?: string;
   organizationId: Organization["id"];
   priceId: string;
   purchasedById: UserAccount["id"];
   seatsUsed: number;
 }) {
+  const termsUrl = getBillingTermsUrl();
+  if (!termsUrl) {
+    throw new Response("Paid checkout is unavailable", { status: 503 });
+  }
+
   return withOrganizationMutationLock(organizationId, async () => {
     // A caller can have read the organization before deletion was admitted.
     // Recheck under the same lock used by deletion before contacting Stripe.
@@ -70,6 +82,15 @@ export async function createStripeCheckoutSession({
           "/organizations/:organizationSlug/settings/billing",
           { organizationSlug },
         )}`,
+        custom_text: {
+          submit: {
+            message: getCheckoutRenewalTermsMessage({
+              interval,
+              language,
+              termsUrl,
+            }),
+          },
+        },
         customer: customerId,
         customer_update: { address: "auto", name: "auto", shipping: "auto" },
         line_items: [{ price: priceId, quantity: seatsUsed }],

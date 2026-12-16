@@ -388,6 +388,11 @@ You can manage your products and prices in the Stripe Dashboard.
    grab the API keys:
 
 - `STRIPE_SECRET_KEY` - The secret key of your Stripe account.
+- `BILLING_TERMS_URL` - Set this to an absolute HTTPS URL without credentials
+  for your deployment's approved applicable terms of service. You must supply
+  those terms before enabling paid checkout. Missing, blank or invalid URLs
+  disable paid checkout while existing subscribers can still manage their
+  subscriptions and invoices.
 
 #### API version
 

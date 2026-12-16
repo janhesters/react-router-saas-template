@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { data, redirect } from "react-router";
 import { safeRedirect } from "remix-utils/safe-redirect";
 import { z } from "zod";
 
@@ -12,8 +12,10 @@ import type { Route } from ".react-router/types/app/routes/_authenticated-routes
 import { OPEN_CHECKOUT_SESSION_INTENT } from "~/features/billing/billing-constants";
 import { extractBaseUrl } from "~/features/billing/billing-helpers.server";
 import { openCustomerCheckoutSessionSchema } from "~/features/billing/billing-schemas";
+import { getBillingTermsUrl } from "~/features/billing/billing-terms.server";
 import { createStripeCheckoutSession } from "~/features/billing/stripe-helpers.server";
 import { retrieveStripePriceWithProductFromDatabaseByLookupKey } from "~/features/billing/stripe-prices-model.server";
+import { getInstance } from "~/features/localization/i18next-middleware.server";
 import {
   MARK_ALL_NOTIFICATIONS_AS_READ_INTENT,
   MARK_ONE_NOTIFICATION_AS_READ_INTENT,
@@ -106,6 +108,13 @@ export async function sidebarLayoutAction({
           return forbidden();
         }
 
+        if (!getBillingTermsUrl()) {
+          return data(
+            { message: "Paid checkout is unavailable" },
+            { status: 503 },
+          );
+        }
+
         if (organization.stripeSubscriptions[0]) {
           return conflict();
         }
@@ -127,6 +136,8 @@ export async function sidebarLayoutAction({
 
         const checkoutSession = await createStripeCheckoutSession({
           baseUrl,
+          interval: price.interval,
+          language: getInstance(context).language,
           organizationId: organization.id,
           priceId: price.stripeId,
           purchasedById: user.id,

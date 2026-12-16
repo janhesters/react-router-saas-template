@@ -3,6 +3,7 @@ import { faker } from "@faker-js/faker";
 import type { MiddlewareFunction, Params } from "react-router";
 import { RouterContextProvider } from "react-router";
 
+import { TEST_PLAN_PRICES } from "./billing-test-prices";
 import { setMockSession } from "./mocks/handlers/supabase/mock-sessions";
 import type { LookupKey, Tier } from "~/features/billing/billing-constants";
 import { priceLookupKeysByTierAndInterval } from "~/features/billing/billing-constants";
@@ -425,6 +426,7 @@ export async function ensureStripeProductsAndPricesExist() {
         interval: StripePriceInterval.month,
         lookupKey: monthly,
         productId,
+        ...TEST_PLAN_PRICES[monthly],
       });
       await saveStripePriceToDatabase(price);
     }
@@ -434,6 +436,7 @@ export async function ensureStripeProductsAndPricesExist() {
         interval: StripePriceInterval.year,
         lookupKey: annual,
         productId,
+        ...TEST_PLAN_PRICES[annual],
       });
       await saveStripePriceToDatabase(price);
     }

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import type { BillingSidebarCardProps } from "./billing-sidebar-card";
 import { BillingSidebarCard } from "./billing-sidebar-card";
+import { TEST_PLAN_PRICES } from "~/test/billing-test-prices";
 import { createRoutesStub, render, screen } from "~/test/react-test-utils";
 import type { Factory } from "~/utils/types";
 
@@ -14,6 +15,8 @@ const createProps: Factory<BillingSidebarCardProps> = ({
       low: 1,
       mid: 10,
     },
+    planPrices: TEST_PLAN_PRICES,
+    termsUrl: "https://example.com/terms",
   },
   showButton = true,
   state = "trialing",
@@ -21,6 +24,27 @@ const createProps: Factory<BillingSidebarCardProps> = ({
 } = {}) => ({ createSubscriptionModalProps, showButton, state, trialEndDate });
 
 describe("BillingSidebarCard component", () => {
+  test("given: a trial organization and missing terms, should: disable the subscription action in the sidebar", () => {
+    const props = createProps({
+      createSubscriptionModalProps: {
+        currentSeats: 1,
+        planLimits: { high: 25, low: 1, mid: 10 },
+        planPrices: TEST_PLAN_PRICES,
+        termsUrl: null,
+      },
+    });
+    const RouterStub = createRoutesStub([
+      { Component: () => <BillingSidebarCard {...props} />, path: "/test" },
+    ]);
+    render(<RouterStub initialEntries={["/test"]} />);
+    expect(
+      screen.getByText("Paid checkout is currently unavailable."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /add payment information/i }),
+    ).toBeDisabled();
+  });
+
   test("given: free trial is active, should: show active trial message with end date and correct button text", () => {
     const props = createProps({
       state: "trialing",

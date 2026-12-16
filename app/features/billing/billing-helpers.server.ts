@@ -1,8 +1,11 @@
 import type { OrganizationWithMembershipsAndSubscriptions } from "../onboarding/onboarding-helpers.server";
-import type { Interval, Tier } from "./billing-constants";
+import type { Interval, LookupKey, Tier } from "./billing-constants";
+import { allLookupKeys } from "./billing-constants";
 import type { StripeSubscriptionSchedulePhaseWithPrice } from "./billing-factories.server";
+import type { PlanPrices } from "./billing-helpers";
 import { getTierAndIntervalForLookupKey } from "./billing-helpers";
 import type { BillingPageProps } from "./billing-page";
+import { getBillingTermsUrl } from "./billing-terms.server";
 import type { CancelOrModifySubscriptionModalContentProps } from "./cancel-or-modify-subscription-modal-content";
 import type { CreateSubscriptionModalContentProps } from "./create-subscription-modal-content";
 import type { retrieveProductsFromDatabaseByPriceLookupKeys } from "./stripe-product-model.server";
@@ -41,6 +44,7 @@ export function mapStripeSubscriptionDataToBillingPageProps({
         canCancelSubscription: false,
         currentTier: "high",
         currentTierInterval: "monthly",
+        termsUrl: getBillingTermsUrl(),
       },
       currentInterval: "monthly",
       currentMonthlyRatePerUser: 85,
@@ -104,14 +108,17 @@ export function mapStripeSubscriptionDataToBillingPageProps({
 
   // 8. Cancel or modify subscription modal props
   const { interval, tier } = getTierAndIntervalForLookupKey(price.lookupKey);
-  const cancelOrModifySubscriptionModalProps: CancelOrModifySubscriptionModalContentProps =
-    {
-      canCancelSubscription:
-        !subscription.cancelAtPeriodEnd &&
-        cancellableSubscriptionStatuses.includes(subscription.status),
-      currentTier: tier,
-      currentTierInterval: interval,
-    };
+  const cancelOrModifySubscriptionModalProps: Omit<
+    CancelOrModifySubscriptionModalContentProps,
+    "planPrices"
+  > = {
+    canCancelSubscription:
+      !subscription.cancelAtPeriodEnd &&
+      cancellableSubscriptionStatuses.includes(subscription.status),
+    currentTier: tier,
+    currentTierInterval: interval,
+    termsUrl: getBillingTermsUrl(),
+  };
 
   // 9. Pending change
   // 9.1) Grab the upcoming schedule (if any)
@@ -186,8 +193,34 @@ export function getCreateSubscriptionModalProps(
     createSubscriptionModalProps: {
       currentSeats: organization._count.memberships,
       planLimits: { high, low, mid },
+      planPrices: getPlanPrices(products),
+      termsUrl: getBillingTermsUrl(),
     },
   };
+}
+
+export function getPlanPrices(products: ProductsForBillingPage): PlanPrices {
+  return Object.fromEntries(
+    products.flatMap((product) =>
+      product.prices.flatMap((price) => {
+        if (
+          !product.active ||
+          !price.active ||
+          !allLookupKeys.includes(price.lookupKey as LookupKey)
+        )
+          return [];
+        const { interval } = getTierAndIntervalForLookupKey(price.lookupKey);
+        if (price.interval !== (interval === "annual" ? "year" : "month"))
+          return [];
+        return [
+          [
+            price.lookupKey,
+            { currency: price.currency, unitAmount: price.unitAmount },
+          ],
+        ];
+      }),
+    ),
+  );
 }
 
 /**

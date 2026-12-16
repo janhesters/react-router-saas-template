@@ -79,6 +79,8 @@ export default {
       description: "Pick a plan that fits your needs.",
       downgradeButton: "Downgrade",
       downgrading: "Downgrading ...",
+      renewalNotice:
+        "Plan changes continue your automatically renewing subscription at the selected per-seat rate until you cancel in Billing settings. See our <tos>Terms of Service</tos>.",
       switchToAnnualButton: "Switch to annual",
       switchToMonthlyButton: "Switch to monthly",
       title: "Manage plan",
@@ -181,6 +183,10 @@ export default {
   },
   noCurrentPlanModal: {
     annual: "Annual",
+    autoRenewalConsentLabel:
+      "I agree that my selected subscription automatically renews at the stated per-seat rate each billing cycle until I cancel in Billing settings, and I agree to the <tos>Terms of Service</tos>.",
+    autoRenewalConsentRequired:
+      "Please agree to the automatic renewal terms before continuing to checkout.",
     disabledPlansAlert: {
       descriptionPlural:
         "You currently have {{currentSeats}} users, and the {{plan1Title}} plan only supports {{plan1Capacity}} user while the {{plan2Title}} plan only supports {{plan2Capacity}} users. Please choose a plan that supports at least {{currentSeats}} seats.",
@@ -194,6 +200,7 @@ export default {
   },
   pricing: {
     annual: "Annual",
+    checkoutUnavailable: "Paid checkout is currently unavailable.",
     custom: "Custom",
     free: "Free",
     monthly: "Monthly",
@@ -242,8 +249,18 @@ export default {
         title: "Startup",
       },
     },
+    planUnavailable: "Plan unavailable",
     price: "{{price}} <1>/user per month</1>",
-    saveAnnually: "Save up to 20% on the annual plan.",
+    renewalTermsAnnual:
+      "Billed annually ({{annualPrice}}/user/year). Auto-renews yearly until cancelled. Cancel anytime in Billing settings.",
+    renewalTermsMonthly:
+      "Billed monthly ({{monthlyPrice}}/user/month). Auto-renews monthly until cancelled. Cancel anytime in Billing settings.",
+    saveAnnually: "Save up to {{discount}}% on the annual plan.",
+    termsOfService: "Terms of Service",
+    trialRenewalTermsAnnual:
+      "Billed annually ({{annualPrice}}/user/year) if you subscribe after your 14-day free trial. Auto-renews yearly until cancelled. Cancel anytime in Billing settings.",
+    trialRenewalTermsMonthly:
+      "Billed monthly ({{monthlyPrice}}/user/month) if you subscribe after your 14-day free trial. Auto-renews monthly until cancelled. Cancel anytime in Billing settings.",
   },
   pricingPage: {
     pageDescription:

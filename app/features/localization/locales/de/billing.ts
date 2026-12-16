@@ -81,6 +81,8 @@ export default {
       description: "Wähle einen Plan, der zu deinen Bedürfnissen passt.",
       downgradeButton: "Herabstufen",
       downgrading: "Wird herabgestuft ...",
+      renewalNotice:
+        "Planänderungen setzen dein sich automatisch verlängerndes Abonnement zum gewählten Preis pro Benutzer fort, bis du es in den Abrechnungseinstellungen kündigst. Siehe unsere <tos>Nutzungsbedingungen</tos>.",
       switchToAnnualButton: "Zu jährlicher Abrechnung wechseln",
       switchToMonthlyButton: "Zu monatlicher Abrechnung wechseln",
       title: "Plan verwalten",
@@ -192,6 +194,10 @@ export default {
   },
   noCurrentPlanModal: {
     annual: "Jährlich",
+    autoRenewalConsentLabel:
+      "Ich stimme zu, dass sich mein gewähltes Abonnement in jedem Abrechnungszeitraum automatisch zum angegebenen Preis pro Benutzer verlängert, bis ich es in den Abrechnungseinstellungen kündige, und ich akzeptiere die <tos>Nutzungsbedingungen</tos>.",
+    autoRenewalConsentRequired:
+      "Bitte stimme den Bedingungen zur automatischen Verlängerung zu, bevor du zur Kasse gehst.",
     disabledPlansAlert: {
       descriptionPlural:
         "Du hast derzeit {{currentSeats}} Benutzer, und der {{plan1Title}}-Plan unterstützt nur {{plan1Capacity}} Benutzer, während der {{plan2Title}}-Plan nur {{plan2Capacity}} Benutzer unterstützt. Bitte wähle einen Plan, der mindestens {{currentSeats}} Plätze unterstützt.",
@@ -205,6 +211,8 @@ export default {
   },
   pricing: {
     annual: "Jährlich",
+    checkoutUnavailable:
+      "Kostenpflichtige Abonnements sind derzeit nicht verfügbar.",
     custom: "Individuell",
     free: "Kostenlos",
     monthly: "Monatlich",
@@ -253,8 +261,18 @@ export default {
         title: "Startup",
       },
     },
+    planUnavailable: "Tarif nicht verfügbar",
     price: "{{price}} <1>/Benutzer pro Monat</1>",
-    saveAnnually: "Spare bis zu 20% mit dem Jahresplan.",
+    renewalTermsAnnual:
+      "Jährliche Abrechnung ({{annualPrice}}/Benutzer/Jahr). Verlängert sich automatisch jährlich bis zur Kündigung. Jederzeit in den Abrechnungseinstellungen kündbar.",
+    renewalTermsMonthly:
+      "Monatliche Abrechnung ({{monthlyPrice}}/Benutzer/Monat). Verlängert sich automatisch monatlich bis zur Kündigung. Jederzeit in den Abrechnungseinstellungen kündbar.",
+    saveAnnually: "Spare bis zu {{discount}}% mit dem Jahresplan.",
+    termsOfService: "Nutzungsbedingungen",
+    trialRenewalTermsAnnual:
+      "Jährliche Abrechnung ({{annualPrice}}/Benutzer/Jahr), wenn du nach deiner 14-tägigen kostenlosen Testphase abonnierst. Verlängert sich automatisch jährlich bis zur Kündigung. Jederzeit in den Abrechnungseinstellungen kündbar.",
+    trialRenewalTermsMonthly:
+      "Monatliche Abrechnung ({{monthlyPrice}}/Benutzer/Monat), wenn du nach deiner 14-tägigen kostenlosen Testphase abonnierst. Verlängert sich automatisch monatlich bis zur Kündigung. Jederzeit in den Abrechnungseinstellungen kündbar.",
   },
   pricingPage: {
     pageDescription:

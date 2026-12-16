@@ -72,14 +72,14 @@ const testConfig = defineVitestConfig({
     projects: [
       {
         test: {
-          env: { TZ: "UTC" },
+          env: { BILLING_TERMS_URL: "https://example.com/terms", TZ: "UTC" },
           include: ["app/**/*.test.ts"],
           name: "unit-tests",
         },
       },
       {
         test: {
-          env: { TZ: "UTC" },
+          env: { BILLING_TERMS_URL: "https://example.com/terms", TZ: "UTC" },
           globalSetup: "app/test/vitest.global-setup.ts",
           include: ["app/**/*.spec.ts"],
           name: "integration-tests",
@@ -88,7 +88,7 @@ const testConfig = defineVitestConfig({
       },
       {
         test: {
-          env: { TZ: "UTC" },
+          env: { BILLING_TERMS_URL: "https://example.com/terms", TZ: "UTC" },
           environment: "happy-dom",
           include: ["app/**/*.test.tsx"],
           name: "react-happy-dom-tests",

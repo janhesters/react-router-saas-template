@@ -9,6 +9,12 @@ import {
   priceLookupKeysByTierAndInterval,
   SWITCH_SUBSCRIPTION_INTENT,
 } from "./billing-constants";
+import type { PlanPrices } from "./billing-helpers";
+import {
+  getPlanPrice,
+  getPlanDiscount,
+  getMaximumPlanDiscount,
+} from "./billing-helpers";
 import {
   FeatureListItem,
   FeaturesList,
@@ -22,6 +28,7 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "./pricing";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -38,6 +45,8 @@ export type CancelOrModifySubscriptionModalContentProps = {
   isSwitchingToLow?: boolean;
   isSwitchingToMid?: boolean;
   onCancelSubscriptionClick?: MouseEventHandler<HTMLButtonElement>;
+  planPrices: PlanPrices;
+  termsUrl: string | null;
 };
 
 export function CancelOrModifySubscriptionModalContent({
@@ -48,6 +57,8 @@ export function CancelOrModifySubscriptionModalContent({
   isSwitchingToLow = false,
   isSwitchingToMid = false,
   onCancelSubscriptionClick,
+  planPrices,
+  termsUrl,
 }: CancelOrModifySubscriptionModalContentProps) {
   const { t } = useTranslation("billing", { keyPrefix: "pricing" });
   const { t: tModal } = useTranslation("billing", {
@@ -59,6 +70,17 @@ export function CancelOrModifySubscriptionModalContent({
     isSwitchingToLow || isSwitchingToMid || isSwitchingToHigh;
 
   // TODO: change to "Tier" - high, low, mid, enterprise
+  const lowMonthlyPrice = getPlanPrice(planPrices, "low", "monthly");
+  const lowAnnualPrice = getPlanPrice(planPrices, "low", "annual");
+  const lowDiscount = getPlanDiscount(planPrices, "low");
+  const midMonthlyPrice = getPlanPrice(planPrices, "mid", "monthly");
+  const midAnnualPrice = getPlanPrice(planPrices, "mid", "annual");
+  const midDiscount = getPlanDiscount(planPrices, "mid");
+  const highMonthlyPrice = getPlanPrice(planPrices, "high", "monthly");
+  const highAnnualPrice = getPlanPrice(planPrices, "high", "annual");
+  const highDiscount = getPlanDiscount(planPrices, "high");
+  const maximumDiscount = getMaximumPlanDiscount(planPrices);
+
   const getFeatures = (key: string): string[] =>
     t(`plans.${key}.features`, "", { returnObjects: true }) as string[];
 
@@ -66,6 +88,9 @@ export function CancelOrModifySubscriptionModalContent({
     interval: "monthly" | "annual",
     tier: "low" | "mid" | "high",
   ): Partial<ComponentProps<typeof Button>> => {
+    if (!getPlanPrice(planPrices, tier, interval)) {
+      return { children: t("planUnavailable"), disabled: true };
+    }
     const isCurrentTier = tier === currentTier;
     const isUpgrade =
       (currentTier === "low" && (tier === "mid" || tier === "high")) ||
@@ -134,10 +159,31 @@ export function CancelOrModifySubscriptionModalContent({
                 <TabsTrigger value="annual">{t("annual")}</TabsTrigger>
               </TabsList>
 
-              {billingPeriod === "monthly" && (
-                <p className="text-sm text-primary">{t("saveAnnually")}</p>
+              {billingPeriod === "monthly" && maximumDiscount > 0 && (
+                <p className="text-sm text-primary">
+                  {t("saveAnnually", { discount: maximumDiscount })}
+                </p>
               )}
             </div>
+
+            {termsUrl && (
+              <p className="mb-4 text-xs text-muted-foreground">
+                <Trans
+                  components={{
+                    tos: (
+                      <a
+                        className="underline underline-offset-4 hover:text-primary"
+                        href={termsUrl}
+                      >
+                        {t("termsOfService")}
+                      </a>
+                    ),
+                  }}
+                  i18nKey="billingPage.pricingModal.renewalNotice"
+                  ns="billing"
+                />
+              </p>
+            )}
 
             <TabsContent value="monthly">
               <TierContainer>
@@ -156,7 +202,7 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$17" }}
+                          values={{ price: lowMonthlyPrice?.monthly ?? "—" }}
                         />
                       </TierCardPrice>
 
@@ -171,6 +217,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.low.monthly}
                         {...getButtonProps("monthly", "low")}
                       />
+
+                      <TierRenewalTerms>
+                        {lowMonthlyPrice
+                          ? t("renewalTermsMonthly", {
+                              monthlyPrice: lowMonthlyPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -204,7 +258,7 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$30" }}
+                          values={{ price: midMonthlyPrice?.monthly ?? "—" }}
                         />
                       </TierCardPrice>
 
@@ -219,6 +273,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.mid.monthly}
                         {...getButtonProps("monthly", "mid")}
                       />
+
+                      <TierRenewalTerms>
+                        {midMonthlyPrice
+                          ? t("renewalTermsMonthly", {
+                              monthlyPrice: midMonthlyPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -256,7 +318,7 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$55" }}
+                          values={{ price: highMonthlyPrice?.monthly ?? "—" }}
                         />
                       </TierCardPrice>
 
@@ -271,6 +333,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.high.monthly}
                         {...getButtonProps("monthly", "high")}
                       />
+
+                      <TierRenewalTerms>
+                        {highMonthlyPrice
+                          ? t("renewalTermsMonthly", {
+                              monthlyPrice: highMonthlyPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -311,10 +381,12 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$15" }}
+                          values={{ price: lowAnnualPrice?.monthly ?? "—" }}
                         />
 
-                        <OfferBadge>-10%</OfferBadge>
+                        {lowDiscount > 0 && (
+                          <OfferBadge>-{lowDiscount}%</OfferBadge>
+                        )}
                       </TierCardPrice>
 
                       <TierCardDescription>
@@ -328,6 +400,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.low.annual}
                         {...getButtonProps("annual", "low")}
                       />
+
+                      <TierRenewalTerms>
+                        {lowAnnualPrice
+                          ? t("renewalTermsAnnual", {
+                              annualPrice: lowAnnualPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -362,10 +442,12 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$25" }}
+                          values={{ price: midAnnualPrice?.monthly ?? "—" }}
                         />
 
-                        <OfferBadge>-15%</OfferBadge>
+                        {midDiscount > 0 && (
+                          <OfferBadge>-{midDiscount}%</OfferBadge>
+                        )}
                       </TierCardPrice>
 
                       <TierCardDescription>
@@ -379,6 +461,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.mid.annual}
                         {...getButtonProps("annual", "mid")}
                       />
+
+                      <TierRenewalTerms>
+                        {midAnnualPrice
+                          ? t("renewalTermsAnnual", {
+                              annualPrice: midAnnualPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -416,10 +506,12 @@ export function CancelOrModifySubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$45" }}
+                          values={{ price: highAnnualPrice?.monthly ?? "—" }}
                         />
 
-                        <OfferBadge>-20%</OfferBadge>
+                        {highDiscount > 0 && (
+                          <OfferBadge>-{highDiscount}%</OfferBadge>
+                        )}
                       </TierCardPrice>
 
                       <TierCardDescription>
@@ -433,6 +525,14 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.high.annual}
                         {...getButtonProps("annual", "high")}
                       />
+
+                      <TierRenewalTerms>
+                        {highAnnualPrice
+                          ? t("renewalTermsAnnual", {
+                              annualPrice: highAnnualPrice.recurring,
+                            })
+                          : t("planUnavailable")}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />

@@ -18,6 +18,7 @@ import type { ProductsForBillingPage } from "./billing-helpers.server";
 import {
   extractBaseUrl,
   getCreateSubscriptionModalProps,
+  getPlanPrices,
   mapStripeSubscriptionDataToBillingPageProps,
   summarizeStripeEvent,
   toSafeStripeWebhookErrorMessage,
@@ -73,6 +74,7 @@ describe.skipIf(!!process.env.CI)(
           canCancelSubscription: true,
           currentTier: "mid",
           currentTierInterval: "monthly",
+          termsUrl: "https://example.com/terms",
         },
         currentInterval: "monthly",
         currentMonthlyRatePerUser: 20,
@@ -133,6 +135,7 @@ describe.skipIf(!!process.env.CI)(
           canCancelSubscription: false,
           currentTier: "high",
           currentTierInterval: "monthly",
+          termsUrl: "https://example.com/terms",
         },
         currentInterval: "monthly",
         currentMonthlyRatePerUser: 50,
@@ -193,6 +196,7 @@ describe.skipIf(!!process.env.CI)(
           canCancelSubscription: false,
           currentTier: "high",
           currentTierInterval: "monthly",
+          termsUrl: "https://example.com/terms",
         },
         currentInterval: "monthly",
         currentMonthlyRatePerUser: 50,
@@ -232,6 +236,7 @@ describe.skipIf(!!process.env.CI)(
           canCancelSubscription: false,
           currentTier: "high",
           currentTierInterval: "monthly",
+          termsUrl: "https://example.com/terms",
         },
         currentInterval: "monthly",
         currentMonthlyRatePerUser: 85,
@@ -327,6 +332,7 @@ describe.skipIf(!!process.env.CI)(
           canCancelSubscription: true,
           currentTier: "high",
           currentTierInterval: "monthly",
+          termsUrl: "https://example.com/terms",
         },
         currentInterval: "monthly",
         currentMonthlyRatePerUser: 60,
@@ -362,6 +368,34 @@ describe("extractBaseUrl()", () => {
   });
 });
 
+describe("getPlanPrices()", () => {
+  test("given: current Stripe prices, should: expose only active prices that match the plan interval", () => {
+    const { low, mid } = priceLookupKeysByTierAndInterval;
+    const products = [
+      createStripeProductWithPrices({
+        prices: [
+          {
+            currency: "usd",
+            interval: "month",
+            lookupKey: low.monthly,
+            unitAmount: 2300,
+          },
+          {
+            currency: "usd",
+            interval: "month",
+            lookupKey: low.annual,
+            unitAmount: 1500,
+          },
+          { active: false, interval: "year", lookupKey: mid.annual },
+        ],
+      }),
+    ];
+    expect(getPlanPrices(products)).toEqual({
+      [low.monthly]: { currency: "usd", unitAmount: 2300 },
+    });
+  });
+});
+
 describe("getCreateSubscriptionModalProps()", () => {
   test("should compute modal props from org and products", () => {
     const organization = createOrganizationWithMembershipsAndSubscriptions({
@@ -379,6 +413,8 @@ describe("getCreateSubscriptionModalProps()", () => {
       createSubscriptionModalProps: {
         currentSeats: 3,
         planLimits: { high: 25, low: 1, mid: 10 },
+        planPrices: {},
+        termsUrl: "https://example.com/terms",
       },
     });
   });
@@ -395,6 +431,8 @@ describe("getCreateSubscriptionModalProps()", () => {
       createSubscriptionModalProps: {
         currentSeats: 2,
         planLimits: { high: 0, low: 0, mid: 0 },
+        planPrices: {},
+        termsUrl: "https://example.com/terms",
       },
     });
   });

@@ -42,6 +42,7 @@ export function BillingSidebarCard({
     keyPrefix: "billingSidebarCard",
   });
   const hydrated = useHydrated();
+  const { t: tPricing } = useTranslation("billing", { keyPrefix: "pricing" });
 
   return (
     <Dialog>
@@ -81,7 +82,7 @@ export function BillingSidebarCard({
               render={
                 <Button
                   className="w-full" // Playwright shouldn't try to click the button before it's hydrated
-                  disabled={!hydrated}
+                  disabled={!hydrated || !createSubscriptionModalProps.termsUrl}
                   shadow="none"
                   size="sm"
                   type="button"
@@ -95,6 +96,11 @@ export function BillingSidebarCard({
                   ? t("subscriptionInactive.button")
                   : t("trialEnded.button")}
             </DialogTrigger>
+            {!createSubscriptionModalProps.termsUrl && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {tPricing("checkoutUnavailable")}
+              </p>
+            )}
           </CardContent>
         )}
       </Card>

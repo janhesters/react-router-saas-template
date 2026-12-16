@@ -114,7 +114,10 @@ function PendingDowngradeBanner({
 export type BillingPageProps = {
   billingEmail: Organization["billingEmail"];
   cancelAtPeriodEnd: boolean;
-  cancelOrModifySubscriptionModalProps: CancelOrModifySubscriptionModalContentProps;
+  cancelOrModifySubscriptionModalProps: Omit<
+    CancelOrModifySubscriptionModalContentProps,
+    "planPrices"
+  >;
   createSubscriptionModalProps: CreateSubscriptionModalContentProps;
   currentInterval: Interval;
   currentMonthlyRatePerUser: number;
@@ -169,6 +172,7 @@ export function BillingPage({
     useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const hydrated = useHydrated();
+  const { t: tPricing } = useTranslation("billing", { keyPrefix: "pricing" });
 
   const formattedDate = useMemo(() => {
     return new Intl.DateTimeFormat(i18n.language || "en-GB", {
@@ -228,6 +232,15 @@ export function BillingPage({
 
         <Separator />
 
+        {!createSubscriptionModalProps.termsUrl &&
+          (isOnFreeTrial || subscriptionStatus === "inactive") && (
+            <Alert>
+              <AlertDescription>
+                {tPricing("checkoutUnavailable")}
+              </AlertDescription>
+            </Alert>
+          )}
+
         {subscriptionStatus === "inactive" ? (
           <Dialog>
             <div className="@container/alert">
@@ -247,7 +260,9 @@ export function BillingPage({
                   render={
                     <Button
                       className="@xl/alert:absolute @xl/alert:top-1/2 @xl/alert:right-3 @xl/alert:-translate-y-1/2" // Playwright shouldn't try to click the button before it's hydrated
-                      disabled={!hydrated}
+                      disabled={
+                        !hydrated || !createSubscriptionModalProps.termsUrl
+                      }
                       shadow="none"
                       size="sm"
                     />
@@ -333,7 +348,9 @@ export function BillingPage({
                     render={
                       <Button
                         className="@xl/alert:absolute @xl/alert:top-1/2 @xl/alert:right-3 @xl/alert:-translate-y-1/2" // Playwright shouldn't try to click the button before it's hydrated
-                        disabled={!hydrated}
+                        disabled={
+                          !hydrated || !createSubscriptionModalProps.termsUrl
+                        }
                         shadow="none"
                         size="sm"
                       />
@@ -581,6 +598,7 @@ export function BillingPage({
                   setIsPlanManagementModalOpen(false);
                   setIsCancelModalOpen(true);
                 }}
+                planPrices={createSubscriptionModalProps.planPrices}
               />
             ) : (
               <CreateSubscriptionModalContent

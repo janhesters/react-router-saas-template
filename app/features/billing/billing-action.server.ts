@@ -22,6 +22,7 @@ import {
   updateBillingEmailSchema,
   viewInvoicesSchema,
 } from "./billing-schemas";
+import { getBillingTermsUrl } from "./billing-terms.server";
 import {
   createStripeCancelSubscriptionSession,
   createStripeCheckoutSession,
@@ -127,6 +128,13 @@ export async function billingAction({
       }
 
       case OPEN_CHECKOUT_SESSION_INTENT: {
+        if (!getBillingTermsUrl()) {
+          return data(
+            { message: "Paid checkout is unavailable" },
+            { status: 503 },
+          );
+        }
+
         if (organization.stripeSubscriptions[0]) {
           return conflict();
         }
@@ -146,6 +154,8 @@ export async function billingAction({
 
         const checkoutSession = await createStripeCheckoutSession({
           baseUrl,
+          interval: price.interval,
+          language: i18n.language,
           organizationId: organization.id,
           priceId: price.stripeId,
           purchasedById: user.id,

@@ -82,6 +82,12 @@ export function TierCardDescription(
   return <CardDescription {...props} />;
 }
 
+export function TierRenewalTerms({ className, ...props }: ComponentProps<"p">) {
+  return (
+    <p className={cn("text-xs text-muted-foreground", className)} {...props} />
+  );
+}
+
 export function TierCardContent({
   className,
   ...props
