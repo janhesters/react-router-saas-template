@@ -186,4 +186,100 @@ describe("CreateSubscriptionModalContent component", () => {
       ),
     ).toBeVisible();
   });
+
+  test("given: a user opens subscription checkout options, should: show auto-renewal terms next to every checkout button and require affirmative consent before submitting", async () => {
+    const user = userEvent.setup();
+    const submittedFormData: Record<string, FormDataEntryValue>[] = [];
+    const props = createProps({ currentSeats: 1 });
+    const RouterStub = createRoutesStub([
+      {
+        action: async ({ request }) => {
+          const formData = await request.formData();
+          submittedFormData.push(Object.fromEntries(formData.entries()));
+          return { ok: true };
+        },
+        Component: () => <CreateSubscriptionModalContent {...props} />,
+        path: "/",
+      },
+    ]);
+    render(<RouterStub initialEntries={["/"]} />);
+
+    // Annual renewal terms appear next to the annual checkout buttons
+    expect(
+      screen.getByText(
+        /billed annually \(\$180\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /billed annually \(\$300\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /billed annually \(\$540\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+
+    // Terms of Service link is visible in the affirmative consent control
+    expect(
+      screen.getByRole("link", { name: /terms of service/i }),
+    ).toHaveAttribute("href", href("/terms-of-service"));
+
+    const consentCheckbox = screen.getByRole("checkbox", {
+      name: /automatically renews/i,
+    });
+    expect(consentCheckbox).not.toBeChecked();
+
+    // Attempting to submit without affirmative consent is blocked with an error
+    const [hobbyAnnualButton] = screen.getAllByRole("button", {
+      name: "Subscribe Now",
+    });
+    if (!hobbyAnnualButton) {
+      throw new Error("Expected Hobby Subscribe Now button");
+    }
+    await user.click(hobbyAnnualButton);
+    expect(
+      screen.getByText(
+        /please agree to the automatic renewal terms before continuing to checkout/i,
+      ),
+    ).toBeVisible();
+    expect(submittedFormData).toEqual([]);
+
+    // Checking the consent box clears the error and submits autoRenewalConsent=on
+    await user.click(consentCheckbox);
+    expect(consentCheckbox).toBeChecked();
+    expect(
+      screen.queryByText(
+        /please agree to the automatic renewal terms before continuing to checkout/i,
+      ),
+    ).not.toBeInTheDocument();
+
+    await user.click(hobbyAnnualButton);
+    expect(submittedFormData).toEqual([
+      {
+        autoRenewalConsent: "on",
+        intent: "openCheckoutSession",
+        lookupKey: priceLookupKeysByTierAndInterval.low.annual,
+      },
+    ]);
+
+    // Switching to monthly shows monthly renewal terms next to each button
+    await user.click(screen.getByRole("tab", { name: "Monthly" }));
+    expect(
+      screen.getByText(
+        /billed monthly \(\$17\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /billed monthly \(\$30\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /billed monthly \(\$55\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
+  });
 });

@@ -3,7 +3,44 @@ import { describe, expect, test } from "vitest";
 
 import type { Interval, Tier } from "./billing-constants";
 import { priceLookupKeysByTierAndInterval } from "./billing-constants";
-import { getTierAndIntervalForLookupKey } from "./billing-helpers";
+import {
+  getCheckoutRenewalTermsMessage,
+  getTierAndIntervalForLookupKey,
+} from "./billing-helpers";
+
+describe("getCheckoutRenewalTermsMessage()", () => {
+  test("given: an annual interval, should: describe annual auto-renewal, cancellation, and link to terms of service", () => {
+    const actual = getCheckoutRenewalTermsMessage({
+      baseUrl: "https://app.example.com/",
+      interval: "year",
+    });
+    const expected =
+      "Your subscription automatically renews annually at the stated per-seat rate until you cancel. Cancel anytime in Billing settings before your next renewal date to stop future charges. See our [Terms of Service](https://app.example.com/terms-of-service).";
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: a monthly interval, should: describe monthly auto-renewal", () => {
+    const actual = getCheckoutRenewalTermsMessage({
+      baseUrl: "https://app.example.com",
+      interval: "month",
+    });
+    const expected =
+      "Your subscription automatically renews monthly at the stated per-seat rate until you cancel. Cancel anytime in Billing settings before your next renewal date to stop future charges. See our [Terms of Service](https://app.example.com/terms-of-service).";
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: no interval, should: fall back to generic billing period phrasing", () => {
+    const actual = getCheckoutRenewalTermsMessage({
+      baseUrl: "https://app.example.com",
+    });
+    const expected =
+      "Your subscription automatically renews each billing period at the stated per-seat rate until you cancel. Cancel anytime in Billing settings before your next renewal date to stop future charges. See our [Terms of Service](https://app.example.com/terms-of-service).";
+
+    expect(actual).toEqual(expected);
+  });
+});
 
 describe("getTierAndIntervalForLookupKey()", () => {
   const validCases: [string, Tier, Interval][] = [

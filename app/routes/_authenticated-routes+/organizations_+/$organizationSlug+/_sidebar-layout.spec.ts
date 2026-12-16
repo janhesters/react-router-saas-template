@@ -555,13 +555,44 @@ describe("/organizations/:organizationSlug route action", () => {
   describe(`${OPEN_CHECKOUT_SESSION_INTENT} intent`, () => {
     const intent = OPEN_CHECKOUT_SESSION_INTENT;
 
+    test("given: a request missing autoRenewalConsent, should: return 400 without opening checkout", async () => {
+      const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
+        role: OrganizationMembershipRole.owner,
+      });
+
+      const actual = await sendAuthenticatedRequest({
+        formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+        organizationSlug: organization.slug,
+        user,
+      });
+
+      expect(actual).toMatchObject({
+        data: {
+          result: {
+            error: {
+              fieldErrors: {
+                autoRenewalConsent: expect.arrayContaining([
+                  "billing:noCurrentPlanModal.autoRenewalConsentRequired",
+                ]),
+              },
+            },
+          },
+        },
+        init: { status: 400 },
+      });
+    });
+
     test("given: a valid request from a member, should: return a 403", async () => {
       const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
         role: OrganizationMembershipRole.member,
       });
 
       const actual = (await sendAuthenticatedRequest({
-        formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+        formData: toFormData({
+          autoRenewalConsent: "on",
+          intent,
+          lookupKey: getRandomLookupKey(),
+        }),
         organizationSlug: organization.slug,
         user,
       })) as DataWithResponseInit<object>;
@@ -581,7 +612,11 @@ describe("/organizations/:organizationSlug route action", () => {
         });
 
         const actual = (await sendAuthenticatedRequest({
-          formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+          formData: toFormData({
+            autoRenewalConsent: "on",
+            intent,
+            lookupKey: getRandomLookupKey(),
+          }),
           organizationSlug: organization.slug,
           user,
         })) as DataWithResponseInit<object>;
@@ -613,6 +648,7 @@ describe("/organizations/:organizationSlug route action", () => {
 
         const actual = (await sendAuthenticatedRequest({
           formData: toFormData({
+            autoRenewalConsent: "on",
             intent,
             lookupKey: priceLookupKeysByTierAndInterval.low.monthly,
           }),
@@ -648,7 +684,11 @@ describe("/organizations/:organizationSlug route action", () => {
           });
 
         const response = (await sendAuthenticatedRequest({
-          formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+          formData: toFormData({
+            autoRenewalConsent: "on",
+            intent,
+            lookupKey: getRandomLookupKey(),
+          }),
           organizationSlug: organization.slug,
           user,
         })) as Response;

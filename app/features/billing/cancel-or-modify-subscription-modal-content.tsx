@@ -22,6 +22,7 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "./pricing";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -139,6 +140,21 @@ export function CancelOrModifySubscriptionModalContent({
               )}
             </div>
 
+            <p className="mb-4 text-xs text-muted-foreground">
+              <Trans
+                components={{
+                  tos: (
+                    <Link
+                      className="underline underline-offset-4 hover:text-primary"
+                      to={href("/terms-of-service")}
+                    />
+                  ),
+                }}
+                i18nKey="billingPage.pricingModal.renewalNotice"
+                ns="billing"
+              />
+            </p>
+
             <TabsContent value="monthly">
               <TierContainer>
                 <TierGrid>
@@ -171,6 +187,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.low.monthly}
                         {...getButtonProps("monthly", "low")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsMonthly", { monthlyPrice: "$17" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -219,6 +239,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.mid.monthly}
                         {...getButtonProps("monthly", "mid")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsMonthly", { monthlyPrice: "$30" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -271,6 +295,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.high.monthly}
                         {...getButtonProps("monthly", "high")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsMonthly", { monthlyPrice: "$55" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -328,6 +356,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.low.annual}
                         {...getButtonProps("annual", "low")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsAnnual", { annualPrice: "$180" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -379,6 +411,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.mid.annual}
                         {...getButtonProps("annual", "mid")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsAnnual", { annualPrice: "$300" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />
@@ -433,6 +469,10 @@ export function CancelOrModifySubscriptionModalContent({
                         value={priceLookupKeysByTierAndInterval.high.annual}
                         {...getButtonProps("annual", "high")}
                       />
+
+                      <TierRenewalTerms>
+                        {t("renewalTermsAnnual", { annualPrice: "$540" })}
+                      </TierRenewalTerms>
                     </TierCardHeader>
 
                     <Separator />

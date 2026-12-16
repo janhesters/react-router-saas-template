@@ -127,6 +127,7 @@ export async function sidebarLayoutAction({
 
         const checkoutSession = await createStripeCheckoutSession({
           baseUrl,
+          interval: price.interval,
           organizationId: organization.id,
           priceId: price.stripeId,
           purchasedById: user.id,

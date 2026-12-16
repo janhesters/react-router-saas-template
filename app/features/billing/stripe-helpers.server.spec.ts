@@ -67,6 +67,7 @@ describe("Stripe requests", () => {
 
     await createStripeCheckoutSession({
       baseUrl,
+      interval: "year",
       organizationId: organization.id,
       priceId: "price_endive",
       purchasedById: user.id,
@@ -100,6 +101,8 @@ describe("Stripe requests", () => {
       "automatic_tax[enabled]": "true",
       billing_address_collection: "auto",
       cancel_url: billingUrl,
+      "custom_text[submit][message]":
+        "Your subscription automatically renews annually at the stated per-seat rate until you cancel. Cancel anytime in Billing settings before your next renewal date to stop future charges. See our [Terms of Service](https://app.example.com/terms-of-service).",
       customer: customer.id,
       "customer_update[address]": "auto",
       "customer_update[name]": "auto",

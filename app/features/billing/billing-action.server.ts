@@ -146,6 +146,7 @@ export async function billingAction({
 
         const checkoutSession = await createStripeCheckoutSession({
           baseUrl,
+          interval: price.interval,
           organizationId: organization.id,
           priceId: price.stripeId,
           purchasedById: user.id,
