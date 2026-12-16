@@ -4,6 +4,8 @@ import { href } from "react-router";
 import { expect, test } from "../../fixtures";
 import {
   getPath,
+  setupAgeGateBlockedCookie,
+  setupAgeGateVerifiedCookie,
   setupEmailInviteCookie,
   setupInviteLinkCookie,
 } from "../../utils";
@@ -59,11 +61,53 @@ async function setupCodeVerifierCookie({ page }: { page: Page }) {
 }
 
 test.describe(`${path} API route`, () => {
+  test("given: a valid code for a new user without age-gate verification, should: redirect to register without creating a user account", async ({
+    page,
+  }) => {
+    await setupCodeVerifierCookie({ page });
+
+    const { email } = createPopulatedUserAccount();
+    const code = stringifyAuthCodeData({ email, provider: "google" });
+
+    await page.goto(`${path}?code=${code}`);
+
+    expect(getPath(page)).toEqual("/register");
+    await expect(
+      page
+        .getByRole("region", { name: /notifications/i })
+        .getByText(/complete registration/i),
+    ).toBeVisible();
+
+    const userAccount = await retrieveUserAccountFromDatabaseByEmail(email);
+    expect(userAccount).toBeNull();
+  });
+
+  test("given: a valid code for a new user with a blocked age-gate cookie, should: redirect to register blocked screen without creating a user account", async ({
+    page,
+  }) => {
+    await setupCodeVerifierCookie({ page });
+    await setupAgeGateBlockedCookie({ page });
+
+    const { email } = createPopulatedUserAccount();
+    const code = stringifyAuthCodeData({ email, provider: "google" });
+
+    await page.goto(`${path}?code=${code}`);
+
+    expect(getPath(page)).toEqual("/register");
+    await expect(
+      page.getByRole("heading", { name: /unable to create an account/i }),
+    ).toBeVisible();
+
+    const userAccount = await retrieveUserAccountFromDatabaseByEmail(email);
+    expect(userAccount).toBeNull();
+  });
+
   test("given: a valid code for a new user, should: create user account and redirect to onboarding page", async ({
     page,
   }) => {
-    // Set up the code verifier cookie first.
+    // Set up the code verifier and age-gate verified cookies first.
     await setupCodeVerifierCookie({ page });
+    await setupAgeGateVerifiedCookie({ page });
 
     // Use a code that includes 'google' to simulate Google OAuth. The email
     // will be used to create a mock user in the mock handler.
@@ -127,8 +171,9 @@ test.describe(`${path} API route`, () => {
     });
     await saveOrganizationInviteLinkToDatabase(link);
 
-    // Set up the code verifier cookie
+    // Set up the code verifier and age-gate verified cookies
     await setupCodeVerifierCookie({ page });
+    await setupAgeGateVerifiedCookie({ page });
 
     // Generate email for the new user and create auth code
     const { email } = createPopulatedUserAccount();
@@ -375,8 +420,9 @@ test.describe(`${path} API route`, () => {
     });
     await saveOrganizationEmailInviteLinkToDatabase(invite);
 
-    // Set up the code verifier cookie first.
+    // Set up the code verifier and age-gate verified cookies first.
     await setupCodeVerifierCookie({ page });
+    await setupAgeGateVerifiedCookie({ page });
 
     // Create auth code for the new user
     const code = stringifyAuthCodeData({ email, provider: "google" });
@@ -647,8 +693,9 @@ test.describe(`${path} API route`, () => {
     });
     await saveOrganizationInviteLinkToDatabase(link);
 
-    // Set up the code verifier cookie
+    // Set up the code verifier and age-gate verified cookies
     await setupCodeVerifierCookie({ page });
+    await setupAgeGateVerifiedCookie({ page });
 
     // Generate email for the new user and create auth code
     const { email } = createPopulatedUserAccount();
@@ -708,8 +755,9 @@ test.describe(`${path} API route`, () => {
     });
     await saveOrganizationEmailInviteLinkToDatabase(invite);
 
-    // Set up the code verifier cookie
+    // Set up the code verifier and age-gate verified cookies
     await setupCodeVerifierCookie({ page });
+    await setupAgeGateVerifiedCookie({ page });
 
     // Create auth code for the new user
     const code = stringifyAuthCodeData({ email, provider: "google" });

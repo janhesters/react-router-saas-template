@@ -21,12 +21,16 @@ import {
   deleteUserAccountFromDatabaseById,
   saveUserAccountToDatabase,
 } from "~/features/user-accounts/user-accounts-model.server";
+import { AGE_GATE_SESSION_NAME } from "~/features/user-authentication/registration/registration-constants";
 import {
   createUserWithOrgAndAddAsMember,
   teardownOrganizationAndMember,
 } from "~/test/test-utils";
 
 const path = "/register";
+const adultDateOfBirth = "1995-06-15";
+const getUnderageDateOfBirth = () =>
+  `${new Date().getUTCFullYear() - 10}-06-15`;
 
 test.describe("register page", () => {
   test("given: a logged in user, should: redirect to the organizations page", async ({
@@ -73,7 +77,7 @@ test.describe("register page", () => {
     }) => {
       await page.goto(path);
 
-      // Invalid email.
+      // Invalid email and missing date of birth.
       await expect(page.getByText(/create an account/i)).toBeVisible();
       const registerButton = page.getByRole("button", {
         name: /create account/i,
@@ -84,7 +88,44 @@ test.describe("register page", () => {
       await emailInput.fill("invalid@email");
       await registerButton.click();
       await expect(
+        page.getByText(/please enter your date of birth/i),
+      ).toBeVisible();
+      await expect(
         page.getByText(/please enter a valid email address/i),
+      ).toBeVisible();
+    });
+
+    test("given: a logged out user under the minimum age, should: block registration and persist the block across reloads", async ({
+      page,
+    }) => {
+      const userAccount = createPopulatedUserAccount();
+
+      await page.goto(path);
+
+      await page.getByLabel(/date of birth/i).fill(getUnderageDateOfBirth());
+      await page.getByLabel(/email/i).fill(userAccount.email);
+      await page.getByRole("button", { name: /create account/i }).click();
+
+      await expect(
+        page.getByRole("heading", { name: /unable to create an account/i }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(
+          /you do not meet the minimum age requirement to create an account at this time/i,
+        ),
+      ).toBeVisible();
+      await expect(page.getByLabel(/email/i)).toHaveCount(0);
+
+      const cookies = await page.context().cookies();
+      const ageGateCookie = cookies.find(
+        (cookie) => cookie.name === AGE_GATE_SESSION_NAME,
+      );
+      expect(ageGateCookie?.httpOnly).toEqual(true);
+
+      // Reloading should stay blocked without allowing immediate retry.
+      await page.reload();
+      await expect(
+        page.getByRole("heading", { name: /unable to create an account/i }),
       ).toBeVisible();
     });
 
@@ -96,12 +137,13 @@ test.describe("register page", () => {
 
       await page.goto(path);
 
-      // Fill in the email and click the register button.
+      // Fill in date of birth and email and click the register button.
       await expect(page.getByText(/create an account/i)).toBeVisible();
       const registerButton = page.getByRole("button", {
         name: /create account/i,
       });
       await expect(registerButton).toBeVisible();
+      await page.getByLabel(/date of birth/i).fill(adultDateOfBirth);
       const emailInput = page.getByLabel(/email/i);
       await expect(emailInput).toBeVisible();
       await emailInput.fill(userAccount.email);
@@ -124,12 +166,13 @@ test.describe("register page", () => {
 
       await page.goto(path);
 
-      // Fill in the email and click the register button.
+      // Fill in date of birth and email and click the register button.
       await expect(page.getByText(/create an account/i)).toBeVisible();
       const registerButton = page.getByRole("button", {
         name: /create account/i,
       });
       await expect(registerButton).toBeVisible();
+      await page.getByLabel(/date of birth/i).fill(adultDateOfBirth);
       const emailInput = page.getByLabel(/email/i);
       await expect(emailInput).toBeVisible();
       await emailInput.fill(userAccount.email);
@@ -183,6 +226,8 @@ test.describe("register page", () => {
 
       await page.goto(path);
 
+      await page.getByLabel(/date of birth/i).fill(adultDateOfBirth);
+
       // Click the Google registration button.
       const googleRegistrationButton = page.getByRole("button", {
         name: /continue with google/i,
@@ -194,6 +239,26 @@ test.describe("register page", () => {
         page.getByRole("heading", { level: 1, name: /sign in/i }),
       ).toBeVisible();
       await expect(page.getByText(/sign in with google/i)).toBeVisible();
+    });
+
+    test("given: a logged out user under the minimum age clicking Continue with Google, should: block registration without redirecting to OAuth", async ({
+      page,
+    }) => {
+      let authorizeCalled = false;
+      await page.route("**/auth/v1/authorize*", async (route) => {
+        authorizeCalled = true;
+        await route.abort();
+      });
+
+      await page.goto(path);
+
+      await page.getByLabel(/date of birth/i).fill(getUnderageDateOfBirth());
+      await page.getByRole("button", { name: /continue with google/i }).click();
+
+      await expect(
+        page.getByRole("heading", { name: /unable to create an account/i }),
+      ).toBeVisible();
+      expect(authorizeCalled).toEqual(false);
     });
   });
 

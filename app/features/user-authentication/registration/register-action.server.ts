@@ -1,9 +1,16 @@
 import { report } from "@conform-to/react/future";
-import { redirect } from "react-router";
+import { data, redirect } from "react-router";
 import { z } from "zod";
 
 import { anonymousContext } from "../user-authentication-middleware.server";
+import { evaluateDateOfBirth } from "./age-gate";
 import {
+  createAgeGateBlockedHeaders,
+  createAgeGateVerifiedHeaders,
+  getAgeGateStatusFromSession,
+} from "./age-gate-session.server";
+import {
+  dateOfBirthSchema,
   registerWithEmailSchema,
   registerWithGoogleSchema,
 } from "./registration-schemas";
@@ -19,16 +26,51 @@ const registerSchema = z.discriminatedUnion("intent", [
   registerWithGoogleSchema,
 ]);
 
+const registerWithVerifiedSessionSchema = z.discriminatedUnion("intent", [
+  registerWithEmailSchema.extend({
+    dateOfBirth: dateOfBirthSchema.optional(),
+  }),
+  registerWithGoogleSchema.extend({
+    dateOfBirth: dateOfBirthSchema.optional(),
+  }),
+]);
+
 export async function registerAction({ context, request }: Route.ActionArgs) {
+  const existingAgeGateStatus = await getAgeGateStatusFromSession(request);
+
+  if (existingAgeGateStatus === "blocked") {
+    return data(
+      { isAgeGateBlocked: true as const, result: undefined },
+      { status: 403 },
+    );
+  }
+
   const { supabase } = context.get(anonymousContext);
   const i18n = getInstance(context);
-  const result = await validateFormData(request, registerSchema);
+  const schema =
+    existingAgeGateStatus === "verified"
+      ? registerWithVerifiedSessionSchema
+      : registerSchema;
+  const result = await validateFormData(request, schema);
 
   if (!result.success) {
     return result.response;
   }
 
   const body = result.data;
+
+  // COPPA neutral age gate: evaluate before any PII lookup or provider call
+  // and persist only an HttpOnly blocked state so underage visitors cannot
+  // immediately retry with a different date of birth.
+  if (
+    body.dateOfBirth &&
+    evaluateDateOfBirth(body.dateOfBirth).status === "underage"
+  ) {
+    return data(
+      { isAgeGateBlocked: true as const, result: undefined },
+      { headers: await createAgeGateBlockedHeaders(), status: 403 },
+    );
+  }
 
   switch (body.intent) {
     case "registerWithEmail": {
@@ -49,7 +91,7 @@ export async function registerAction({ context, request }: Route.ActionArgs) {
         });
       }
 
-      const { data, error } = await supabase.auth.signInWithOtp({
+      const { data: otpData, error } = await supabase.auth.signInWithOtp({
         email: body.email,
         options: {
           data: { appName: i18n.t("translation:appName"), intent: body.intent },
@@ -82,10 +124,13 @@ export async function registerAction({ context, request }: Route.ActionArgs) {
         throw error;
       }
 
-      return { ...data, email: body.email, result: undefined };
+      return data(
+        { ...otpData, email: body.email, result: undefined },
+        { headers: await createAgeGateVerifiedHeaders() },
+      );
     }
     case "registerWithGoogle": {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { data: oauthData, error } = await supabase.auth.signInWithOAuth({
         options: {
           redirectTo: new URL("/auth/callback", process.env.APP_URL).toString(),
         },
@@ -96,7 +141,9 @@ export async function registerAction({ context, request }: Route.ActionArgs) {
         throw error;
       }
 
-      return redirect(data.url);
+      return redirect(oauthData.url, {
+        headers: await createAgeGateVerifiedHeaders(),
+      });
     }
   }
 }

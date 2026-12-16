@@ -21,6 +21,11 @@ import {
 } from "~/features/organizations/organizations-model.server";
 import { createPopulatedUserAccount } from "~/features/user-accounts/user-accounts-factories.server";
 import { saveUserAccountToDatabase } from "~/features/user-accounts/user-accounts-model.server";
+import {
+  createAgeGateBlockedCookie,
+  createAgeGateVerifiedCookie,
+} from "~/features/user-authentication/registration/age-gate-session.server";
+import { AGE_GATE_SESSION_NAME } from "~/features/user-authentication/registration/registration-constants";
 import type { Organization, UserAccount } from "~/generated/client";
 import { OrganizationMembershipRole } from "~/generated/client";
 import { setMockSession } from "~/test/mocks/handlers/supabase/mock-sessions";
@@ -332,6 +337,60 @@ export async function setupEmailInviteCookie({
       value: cookieValue, // Only the raw signed value
     },
   ]);
+}
+
+async function setupAgeGateCookie({
+  cookieHeader,
+  page,
+}: {
+  cookieHeader: string;
+  page: Page;
+}) {
+  const cookieValueMatch = new RegExp(`^${AGE_GATE_SESSION_NAME}=([^;]+)`).exec(
+    cookieHeader,
+  );
+  if (!cookieValueMatch?.[1]) {
+    throw new Error("Failed to extract age-gate cookie value");
+  }
+
+  const maxAgeMatch = /Max-Age=(\d+)/.exec(cookieHeader);
+  const expires = maxAgeMatch?.[1]
+    ? Math.floor(Date.now() / 1000) + Number.parseInt(maxAgeMatch[1], 10)
+    : undefined;
+
+  await page.context().addCookies([
+    {
+      domain: "localhost",
+      expires,
+      httpOnly: true,
+      name: AGE_GATE_SESSION_NAME,
+      path: "/",
+      sameSite: "Lax",
+      value: cookieValueMatch[1],
+    },
+  ]);
+}
+
+/**
+ * Sets the signed HttpOnly cookie indicating the visitor passed the COPPA age
+ * gate before initiating OAuth signup.
+ */
+export async function setupAgeGateVerifiedCookie({ page }: { page: Page }) {
+  await setupAgeGateCookie({
+    cookieHeader: await createAgeGateVerifiedCookie(),
+    page,
+  });
+}
+
+/**
+ * Sets the signed HttpOnly cookie indicating the visitor was blocked by the
+ * COPPA age gate.
+ */
+export async function setupAgeGateBlockedCookie({ page }: { page: Page }) {
+  await setupAgeGateCookie({
+    cookieHeader: await createAgeGateBlockedCookie(),
+    page,
+  });
 }
 
 /**
