@@ -47,4 +47,41 @@ describe("server environment", () => {
       expect(actual).toEqual(expected);
     },
   );
+
+  test("given: all required DMCA designated agent fields are set, should: accept the environment", () => {
+    const actual = serverEnvSchema.safeParse({
+      ...validEnvironment,
+      DMCA_AGENT_ADDRESS: "123 Market St, Suite 400, San Francisco, CA 94105",
+      DMCA_AGENT_EMAIL: "dmca@example.com",
+      DMCA_AGENT_NAME: "Copyright Agent",
+      DMCA_AGENT_ORGANIZATION: "Example Inc.",
+      DMCA_AGENT_PHONE: "+1-415-555-0199",
+    }).success;
+    const expected = true;
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: only a subset of DMCA designated agent fields are set, should: reject the environment", () => {
+    const actual = serverEnvSchema.safeParse({
+      ...validEnvironment,
+      DMCA_AGENT_EMAIL: "dmca@example.com",
+    }).success;
+    const expected = false;
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: an invalid DMCA_AGENT_EMAIL, should: reject the environment", () => {
+    const actual = serverEnvSchema.safeParse({
+      ...validEnvironment,
+      DMCA_AGENT_ADDRESS: "123 Market St, San Francisco, CA 94105",
+      DMCA_AGENT_EMAIL: "not-an-email",
+      DMCA_AGENT_NAME: "Copyright Agent",
+      DMCA_AGENT_PHONE: "+1-415-555-0199",
+    }).success;
+    const expected = false;
+
+    expect(actual).toEqual(expected);
+  });
 });

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
+import { href, Link } from "react-router";
 
 import { ThemeToggle } from "../color-scheme/theme-toggle";
 import { ReactsquadLogoIcon } from "./svgs/reactsquad-logo-icon";
@@ -57,6 +58,30 @@ export function Footer({ className, ...props }: ComponentProps<"footer">) {
 
           <ThemeToggle />
         </div>
+
+        <nav
+          aria-label={t("legal.ariaLabel")}
+          className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground"
+        >
+          <Link
+            className="hover:text-foreground hover:underline hover:underline-offset-4"
+            to={href("/terms-of-service")}
+          >
+            {t("legal.termsOfService")}
+          </Link>
+          <Link
+            className="hover:text-foreground hover:underline hover:underline-offset-4"
+            to={href("/privacy-policy")}
+          >
+            {t("legal.privacyPolicy")}
+          </Link>
+          <Link
+            className="hover:text-foreground hover:underline hover:underline-offset-4"
+            to={href("/dmca")}
+          >
+            {t("legal.dmca")}
+          </Link>
+        </nav>
 
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-2">

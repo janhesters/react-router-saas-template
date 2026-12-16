@@ -2,6 +2,7 @@ import billing from "./billing";
 import colorScheme from "./color-scheme";
 import dragAndDrop from "./drag-and-drop";
 import landing from "./landing";
+import legal from "./legal";
 import notifications from "./notifications";
 import onboarding from "./onboarding";
 import organizations from "./organizations";
@@ -14,6 +15,7 @@ export default {
   colorScheme,
   dragAndDrop,
   landing,
+  legal,
   notifications,
   onboarding,
   organizations,
