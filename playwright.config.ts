@@ -45,6 +45,7 @@ export default defineConfig({
     {
       command: process.env.CI ? "bun run start" : "bun run dev",
       env: {
+        BILLING_TERMS_URL: "https://example.com/terms",
         EMAIL_MOCKS: "true",
         MOCKS: "true",
         NODE_ENV: "test",

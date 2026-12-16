@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { getRandomTier } from "./billing-factories.server";
 import type { BillingPageProps } from "./billing-page";
 import { BillingPage } from "./billing-page";
+import { TEST_PLAN_PRICES } from "~/test/billing-test-prices";
 import {
   createRoutesStub,
   render,
@@ -22,6 +23,7 @@ const createProps: Factory<BillingPageProps> = ({
     canCancelSubscription: true,
     currentTier: "high" as const,
     currentTierInterval: "annual" as const,
+    termsUrl: "https://example.com/terms",
   },
   createSubscriptionModalProps = {
     currentSeats: 1,
@@ -30,6 +32,8 @@ const createProps: Factory<BillingPageProps> = ({
       low: 1,
       mid: 10,
     },
+    planPrices: TEST_PLAN_PRICES,
+    termsUrl: "https://example.com/terms",
   },
   currentInterval = "monthly",
   currentMonthlyRatePerUser = faker.number.int({ max: 50, min: 5 }),
@@ -71,6 +75,32 @@ const createProps: Factory<BillingPageProps> = ({
 });
 
 describe("BillingPage component", () => {
+  test("given: a trial organization and missing terms, should: show that checkout is unavailable and disable the paid subscription action", () => {
+    const props = createProps({
+      createSubscriptionModalProps: {
+        currentSeats: 1,
+        planLimits: { high: 25, low: 1, mid: 10 },
+        planPrices: TEST_PLAN_PRICES,
+        termsUrl: null,
+      },
+      isOnFreeTrial: true,
+    });
+    const RouterStub = createRoutesStub([
+      { Component: () => <BillingPage {...props} />, path },
+    ]);
+    render(
+      <RouterStub
+        initialEntries={["/organizations/example/settings/billing"]}
+      />,
+    );
+    expect(
+      screen.getByText("Paid checkout is currently unavailable."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: /add payment information/i }),
+    ).toBeDisabled();
+  });
+
   test("given: any props, should: render a heading and a description", () => {
     const props = createProps();
     const RouterStub = createRoutesStub([

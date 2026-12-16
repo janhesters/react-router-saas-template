@@ -9,6 +9,13 @@ import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { allLookupKeys } from "~/features/billing/billing-constants";
+import {
+  getPlanPrice,
+  getPlanDiscount,
+} from "~/features/billing/billing-helpers";
+import { getPlanPrices } from "~/features/billing/billing-helpers.server";
+import { getBillingTermsUrl } from "~/features/billing/billing-terms.server";
 import {
   FeatureListItem,
   FeaturesList,
@@ -22,25 +29,44 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "~/features/billing/pricing";
+import { retrieveProductsFromDatabaseByPriceLookupKeys } from "~/features/billing/stripe-product-model.server";
 import { Footer } from "~/features/landing/footer";
 import { Header } from "~/features/landing/header";
 import { getInstance } from "~/features/localization/i18next-middleware.server";
 
-export function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const i18n = getInstance(context);
-  return { pageTitle: i18n.t("billing:pricingPage.pageTitle") };
+  const products = await retrieveProductsFromDatabaseByPriceLookupKeys([
+    ...allLookupKeys,
+  ]);
+  return {
+    pageTitle: i18n.t("billing:pricingPage.pageTitle"),
+    planPrices: getPlanPrices(products),
+    termsUrl: getBillingTermsUrl(),
+  };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [
   { title: loaderData?.pageTitle },
 ];
 
-export default function PricingRoute() {
+export default function PricingRoute({
+  loaderData: { planPrices, termsUrl },
+}: Route.ComponentProps) {
   const { t } = useTranslation("billing", { keyPrefix: "pricing" });
   const { t: tPage } = useTranslation("billing", { keyPrefix: "pricingPage" });
   const [billingPeriod, setBillingPeriod] = useState("annual");
   const hydrated = useHydrated();
+
+  const midMonthlyPrice = getPlanPrice(planPrices, "mid", "monthly");
+  const midAnnualPrice = getPlanPrice(planPrices, "mid", "annual");
+  const midDiscount = getPlanDiscount(planPrices, "mid");
+  const highMonthlyPrice = getPlanPrice(planPrices, "high", "monthly");
+  const highAnnualPrice = getPlanPrice(planPrices, "high", "annual");
+  const highDiscount = getPlanDiscount(planPrices, "high");
+  const maximumDiscount = Math.max(midDiscount, highDiscount);
 
   const getFeatures = (key: string): string[] =>
     t(`plans.${key}.features`, "", { returnObjects: true }) as string[];
@@ -61,6 +87,12 @@ export default function PricingRoute() {
           </p>
         </div>
 
+        {!termsUrl && (
+          <p className="mb-4 text-center text-sm text-muted-foreground">
+            {t("checkoutUnavailable")}
+          </p>
+        )}
+
         <Tabs onValueChange={setBillingPeriod} value={billingPeriod}>
           <div className="mb-4 flex flex-col items-center gap-3 sm:flex-row md:mb-2">
             <TabsList>
@@ -73,8 +105,10 @@ export default function PricingRoute() {
               </TabsTrigger>
             </TabsList>
 
-            {billingPeriod === "monthly" && (
-              <p className="text-sm text-primary">{t("saveAnnually")}</p>
+            {billingPeriod === "monthly" && maximumDiscount > 0 && (
+              <p className="text-sm text-primary">
+                {t("saveAnnually", { discount: maximumDiscount })}
+              </p>
             )}
           </div>
 
@@ -130,7 +164,7 @@ export default function PricingRoute() {
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$30" }}
+                        values={{ price: midMonthlyPrice?.monthly ?? "—" }}
                       />
                     </TierCardPrice>
 
@@ -138,7 +172,31 @@ export default function PricingRoute() {
                       {t("plans.mid.description")}
                     </TierCardDescription>
 
-                    <Button className="w-full">{t("plans.mid.cta")}</Button>
+                    <Button
+                      className="w-full"
+                      disabled={!termsUrl || !midMonthlyPrice}
+                    >
+                      {t("plans.mid.cta")}
+                    </Button>
+
+                    <TierRenewalTerms>
+                      {midMonthlyPrice
+                        ? t("trialRenewalTermsMonthly", {
+                            monthlyPrice: midMonthlyPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                      {termsUrl && (
+                        <>
+                          {" "}
+                          <a
+                            className="underline underline-offset-4 hover:text-primary"
+                            href={termsUrl}
+                          >
+                            {t("termsOfService")}
+                          </a>
+                        </>
+                      )}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -175,7 +233,7 @@ export default function PricingRoute() {
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$55" }}
+                        values={{ price: highMonthlyPrice?.monthly ?? "—" }}
                       />
                     </TierCardPrice>
 
@@ -183,7 +241,31 @@ export default function PricingRoute() {
                       {t("plans.high.description")}
                     </TierCardDescription>
 
-                    <Button className="w-full">{t("plans.high.cta")}</Button>
+                    <Button
+                      className="w-full"
+                      disabled={!termsUrl || !highMonthlyPrice}
+                    >
+                      {t("plans.high.cta")}
+                    </Button>
+
+                    <TierRenewalTerms>
+                      {highMonthlyPrice
+                        ? t("trialRenewalTermsMonthly", {
+                            monthlyPrice: highMonthlyPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                      {termsUrl && (
+                        <>
+                          {" "}
+                          <a
+                            className="underline underline-offset-4 hover:text-primary"
+                            href={termsUrl}
+                          >
+                            {t("termsOfService")}
+                          </a>
+                        </>
+                      )}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -259,17 +341,43 @@ export default function PricingRoute() {
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$25" }}
+                        values={{ price: midAnnualPrice?.monthly ?? "—" }}
                       />
 
-                      <OfferBadge>-15%</OfferBadge>
+                      {midDiscount > 0 && (
+                        <OfferBadge>-{midDiscount}%</OfferBadge>
+                      )}
                     </TierCardPrice>
 
                     <TierCardDescription>
                       {t("plans.mid.description")}
                     </TierCardDescription>
 
-                    <Button className="w-full">{t("plans.mid.cta")}</Button>
+                    <Button
+                      className="w-full"
+                      disabled={!termsUrl || !midAnnualPrice}
+                    >
+                      {t("plans.mid.cta")}
+                    </Button>
+
+                    <TierRenewalTerms>
+                      {midAnnualPrice
+                        ? t("trialRenewalTermsAnnual", {
+                            annualPrice: midAnnualPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                      {termsUrl && (
+                        <>
+                          {" "}
+                          <a
+                            className="underline underline-offset-4 hover:text-primary"
+                            href={termsUrl}
+                          >
+                            {t("termsOfService")}
+                          </a>
+                        </>
+                      )}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -306,17 +414,43 @@ export default function PricingRoute() {
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$45" }}
+                        values={{ price: highAnnualPrice?.monthly ?? "—" }}
                       />
 
-                      <OfferBadge>-20%</OfferBadge>
+                      {highDiscount > 0 && (
+                        <OfferBadge>-{highDiscount}%</OfferBadge>
+                      )}
                     </TierCardPrice>
 
                     <TierCardDescription>
                       {t("plans.high.description")}
                     </TierCardDescription>
 
-                    <Button className="w-full">{t("plans.high.cta")}</Button>
+                    <Button
+                      className="w-full"
+                      disabled={!termsUrl || !highAnnualPrice}
+                    >
+                      {t("plans.high.cta")}
+                    </Button>
+
+                    <TierRenewalTerms>
+                      {highAnnualPrice
+                        ? t("trialRenewalTermsAnnual", {
+                            annualPrice: highAnnualPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                      {termsUrl && (
+                        <>
+                          {" "}
+                          <a
+                            className="underline underline-offset-4 hover:text-primary"
+                            href={termsUrl}
+                          >
+                            {t("termsOfService")}
+                          </a>
+                        </>
+                      )}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />

@@ -1,7 +1,7 @@
 /* oxlint-disable typescript/no-non-null-assertion -- Checks ensure for null values */
 import { IconCheck } from "@tabler/icons-react";
-import type { ComponentProps } from "react";
-import { useState } from "react";
+import type { ComponentProps, FormEvent } from "react";
+import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Form, href, Link, useNavigation } from "react-router";
 
@@ -10,6 +10,12 @@ import {
   OPEN_CHECKOUT_SESSION_INTENT,
   priceLookupKeysByTierAndInterval,
 } from "./billing-constants";
+import type { PlanPrices } from "./billing-helpers";
+import {
+  getPlanPrice,
+  getPlanDiscount,
+  getMaximumPlanDiscount,
+} from "./billing-helpers";
 import {
   FeatureListItem,
   FeaturesList,
@@ -23,10 +29,18 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "./pricing";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "~/components/ui/field";
 import { Separator } from "~/components/ui/separator";
 import { Spinner } from "~/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -36,17 +50,32 @@ export type CreateSubscriptionModalContentProps = {
   currentSeats: number;
   /** max seats per tier (e.g. { low: 1, mid: 10, high: 25 }) */
   planLimits: Record<Tier, number>;
+  planPrices: PlanPrices;
+  termsUrl: string | null;
 };
 
 export function CreateSubscriptionModalContent({
   currentSeats,
   planLimits,
+  planPrices,
+  termsUrl,
 }: CreateSubscriptionModalContentProps) {
   const { t } = useTranslation("billing", { keyPrefix: "pricing" });
   const { t: tModal } = useTranslation("billing", {
     keyPrefix: "noCurrentPlanModal",
   });
   const [billingPeriod, setBillingPeriod] = useState("annual");
+  const [hasAutoRenewalConsent, setHasAutoRenewalConsent] = useState(false);
+  const [showConsentError, setShowConsentError] = useState(false);
+  const consentCheckboxId = useId();
+  const consentErrorId = useId();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (!termsUrl || !hasAutoRenewalConsent) {
+      event.preventDefault();
+      setShowConsentError(true);
+    }
+  };
 
   const navigation = useNavigation();
   const isSubmitting =
@@ -69,6 +98,17 @@ export function CreateSubscriptionModalContent({
   const isSubscribingToHighAnnualPlan =
     navigation.formData?.get("lookupKey") ===
     priceLookupKeysByTierAndInterval.high.annual;
+
+  const lowMonthlyPrice = getPlanPrice(planPrices, "low", "monthly");
+  const lowAnnualPrice = getPlanPrice(planPrices, "low", "annual");
+  const lowDiscount = getPlanDiscount(planPrices, "low");
+  const midMonthlyPrice = getPlanPrice(planPrices, "mid", "monthly");
+  const midAnnualPrice = getPlanPrice(planPrices, "mid", "annual");
+  const midDiscount = getPlanDiscount(planPrices, "mid");
+  const highMonthlyPrice = getPlanPrice(planPrices, "high", "monthly");
+  const highAnnualPrice = getPlanPrice(planPrices, "high", "annual");
+  const highDiscount = getPlanDiscount(planPrices, "high");
+  const maximumDiscount = getMaximumPlanDiscount(planPrices);
 
   const getFeatures = (key: string): string[] =>
     t(`plans.${key}.features`, "", { returnObjects: true }) as string[];
@@ -95,7 +135,11 @@ export function CreateSubscriptionModalContent({
       ) : (
         tModal("tierCardCta")
       ),
-      disabled: isSubscribing || planLimits[tier] < currentSeats,
+      disabled:
+        !termsUrl ||
+        !getPlanPrice(planPrices, tier, interval) ||
+        isSubscribing ||
+        planLimits[tier] < currentSeats,
       name: "lookupKey",
       value: priceLookupKeysByTierAndInterval[tier][interval],
     };
@@ -107,7 +151,7 @@ export function CreateSubscriptionModalContent({
   );
 
   return (
-    <Form method="post" replace>
+    <Form method="post" onSubmit={handleSubmit} replace>
       {unavailable.length > 0 && (
         <Alert className="mb-4">
           <AlertTitle>{tModal("disabledPlansAlert.title")}</AlertTitle>
@@ -144,10 +188,71 @@ export function CreateSubscriptionModalContent({
               <TabsTrigger value="annual">{t("annual")}</TabsTrigger>
             </TabsList>
 
-            {billingPeriod === "monthly" && (
-              <p className="text-sm text-primary">{t("saveAnnually")}</p>
+            {billingPeriod === "monthly" && maximumDiscount > 0 && (
+              <p className="text-sm text-primary">
+                {t("saveAnnually", { discount: maximumDiscount })}
+              </p>
             )}
           </div>
+
+          {termsUrl ? (
+            <div className="mb-4 rounded-lg border bg-muted/40 p-3">
+              <Field
+                data-invalid={showConsentError || undefined}
+                orientation="horizontal"
+              >
+                <Checkbox
+                  aria-describedby={
+                    showConsentError ? consentErrorId : undefined
+                  }
+                  aria-invalid={showConsentError || undefined}
+                  checked={hasAutoRenewalConsent}
+                  id={consentCheckboxId}
+                  name="autoRenewalConsent"
+                  onCheckedChange={(checked) => {
+                    const isChecked = checked === true;
+                    setHasAutoRenewalConsent(isChecked);
+                    if (isChecked) {
+                      setShowConsentError(false);
+                    }
+                  }}
+                  value="on"
+                />
+
+                <FieldContent>
+                  <FieldLabel
+                    className="inline font-normal"
+                    htmlFor={consentCheckboxId}
+                  >
+                    <Trans
+                      components={{
+                        tos: (
+                          <a
+                            className="underline underline-offset-4 hover:text-primary"
+                            href={termsUrl}
+                          >
+                            {t("termsOfService")}
+                          </a>
+                        ),
+                      }}
+                      i18nKey="noCurrentPlanModal.autoRenewalConsentLabel"
+                      ns="billing"
+                    />
+                  </FieldLabel>
+
+                  {showConsentError && (
+                    <FieldError id={consentErrorId}>
+                      {tModal("autoRenewalConsentRequired")}
+                    </FieldError>
+                  )}
+                </FieldContent>
+              </Field>
+            </div>
+          ) : (
+            <Alert className="mb-4">
+              <AlertDescription>{t("checkoutUnavailable")}</AlertDescription>
+            </Alert>
+          )}
 
           <TabsContent value="monthly">
             <TierContainer>
@@ -166,7 +271,7 @@ export function CreateSubscriptionModalContent({
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$17" }}
+                        values={{ price: lowMonthlyPrice?.monthly ?? "—" }}
                       />
                     </TierCardPrice>
 
@@ -179,6 +284,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "low")}
                     />
+
+                    <TierRenewalTerms>
+                      {lowMonthlyPrice
+                        ? t("renewalTermsMonthly", {
+                            monthlyPrice: lowMonthlyPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -212,7 +325,7 @@ export function CreateSubscriptionModalContent({
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$30" }}
+                        values={{ price: midMonthlyPrice?.monthly ?? "—" }}
                       />
                     </TierCardPrice>
 
@@ -225,6 +338,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "mid")}
                     />
+
+                    <TierRenewalTerms>
+                      {midMonthlyPrice
+                        ? t("renewalTermsMonthly", {
+                            monthlyPrice: midMonthlyPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -262,7 +383,7 @@ export function CreateSubscriptionModalContent({
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$55" }}
+                        values={{ price: highMonthlyPrice?.monthly ?? "—" }}
                       />
                     </TierCardPrice>
 
@@ -275,6 +396,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "high")}
                     />
+
+                    <TierRenewalTerms>
+                      {highMonthlyPrice
+                        ? t("renewalTermsMonthly", {
+                            monthlyPrice: highMonthlyPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -316,11 +445,13 @@ export function CreateSubscriptionModalContent({
                           }}
                           i18nKey="pricing.price"
                           ns="billing"
-                          values={{ price: "$15" }}
+                          values={{ price: lowAnnualPrice?.monthly ?? "—" }}
                         />
                       }
 
-                      <OfferBadge>-10%</OfferBadge>
+                      {lowDiscount > 0 && (
+                        <OfferBadge>-{lowDiscount}%</OfferBadge>
+                      )}
                     </TierCardPrice>
 
                     <TierCardDescription>
@@ -332,6 +463,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "low")}
                     />
+
+                    <TierRenewalTerms>
+                      {lowAnnualPrice
+                        ? t("renewalTermsAnnual", {
+                            annualPrice: lowAnnualPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -366,10 +505,12 @@ export function CreateSubscriptionModalContent({
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$25" }}
+                        values={{ price: midAnnualPrice?.monthly ?? "—" }}
                       />
 
-                      <OfferBadge>-15%</OfferBadge>
+                      {midDiscount > 0 && (
+                        <OfferBadge>-{midDiscount}%</OfferBadge>
+                      )}
                     </TierCardPrice>
 
                     <TierCardDescription>
@@ -381,6 +522,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "mid")}
                     />
+
+                    <TierRenewalTerms>
+                      {midAnnualPrice
+                        ? t("renewalTermsAnnual", {
+                            annualPrice: midAnnualPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -418,10 +567,12 @@ export function CreateSubscriptionModalContent({
                         }}
                         i18nKey="pricing.price"
                         ns="billing"
-                        values={{ price: "$45" }}
+                        values={{ price: highAnnualPrice?.monthly ?? "—" }}
                       />
 
-                      <OfferBadge>-20%</OfferBadge>
+                      {highDiscount > 0 && (
+                        <OfferBadge>-{highDiscount}%</OfferBadge>
+                      )}
                     </TierCardPrice>
 
                     <TierCardDescription>
@@ -433,6 +584,14 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "high")}
                     />
+
+                    <TierRenewalTerms>
+                      {highAnnualPrice
+                        ? t("renewalTermsAnnual", {
+                            annualPrice: highAnnualPrice.recurring,
+                          })
+                        : t("planUnavailable")}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />

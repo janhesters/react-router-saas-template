@@ -1,5 +1,5 @@
 import { HttpResponse, http } from "msw/http";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   createStripeCheckoutSessionFactory,
@@ -46,6 +46,39 @@ async function capture(request: Request): Promise<CapturedRequest> {
 }
 
 describe("Stripe requests", () => {
+  test("given: unavailable billing terms, should: refuse checkout before creating a Stripe customer or session", async () => {
+    const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
+      organization: createPopulatedOrganization({ stripeCustomerId: null }),
+    });
+    const requests: CapturedRequest[] = [];
+    server.use(
+      http.post(`${stripeUrl}/customers`, async ({ request }) => {
+        requests.push(await capture(request));
+        return HttpResponse.json(createStripeCustomerFactory());
+      }),
+      http.post(`${stripeUrl}/checkout/sessions`, async ({ request }) => {
+        requests.push(await capture(request));
+        return HttpResponse.json(createStripeCheckoutSessionFactory());
+      }),
+    );
+    vi.stubEnv("BILLING_TERMS_URL", "");
+    try {
+      await expect(
+        createStripeCheckoutSession({
+          baseUrl,
+          interval: "month",
+          organizationId: organization.id,
+          priceId: "price_example",
+          purchasedById: user.id,
+          seatsUsed: 1,
+        }),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(requests).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   test("given: an organization without a Stripe customer opens checkout, should: send both requests at the pinned API version and keep the checkout parameters", async () => {
     const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
       organization: createPopulatedOrganization({ stripeCustomerId: null }),
@@ -67,6 +100,7 @@ describe("Stripe requests", () => {
 
     await createStripeCheckoutSession({
       baseUrl,
+      interval: "year",
       organizationId: organization.id,
       priceId: "price_endive",
       purchasedById: user.id,
@@ -100,6 +134,8 @@ describe("Stripe requests", () => {
       "automatic_tax[enabled]": "true",
       billing_address_collection: "auto",
       cancel_url: billingUrl,
+      "custom_text[submit][message]":
+        "Your subscription automatically renews annually at the stated per-seat rate until you cancel. Cancel anytime in Billing settings before your next renewal date to stop future charges. See our [Terms of Service](https://example.com/terms).",
       customer: customer.id,
       "customer_update[address]": "auto",
       "customer_update[name]": "auto",

@@ -1,6 +1,6 @@
 /* oxlint-disable typescript/no-non-null-assertion -- test code */
 
-import { describe, expect, onTestFinished, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 
 import { action } from "./billing";
 import {
@@ -309,13 +309,103 @@ describe("/organizations/:organizationSlug/settings/billing route action", () =>
   describe(`${OPEN_CHECKOUT_SESSION_INTENT} intent`, () => {
     const intent = OPEN_CHECKOUT_SESSION_INTENT;
 
+    test.each([
+      undefined,
+      "",
+      "not-a-url",
+      "http://example.com/terms",
+      "https://user:password@example.com/terms",
+    ])(
+      "given: unavailable terms configuration %s, should: refuse checkout despite consent",
+      async (termsUrl) => {
+        const { organization, user } =
+          await setupUserWithTrialOrgAndAddAsMember({
+            role: OrganizationMembershipRole.owner,
+          });
+        vi.stubEnv("BILLING_TERMS_URL", termsUrl);
+        onTestFinished(() => {
+          vi.unstubAllEnvs();
+        });
+        let stripeCalled = false;
+        const listener = ({ request }: { request: Request }) => {
+          if (
+            ["/v1/checkout/sessions", "/v1/customers"].includes(
+              new URL(request.url).pathname,
+            )
+          ) {
+            stripeCalled = true;
+          }
+        };
+        server.events.on("response:mocked", listener);
+        onTestFinished(() =>
+          server.events.removeListener("response:mocked", listener),
+        );
+
+        const actual = await sendAuthenticatedRequest({
+          formData: toFormData({
+            autoRenewalConsent: "on",
+            intent,
+            lookupKey: priceLookupKeysByTierAndInterval.mid.monthly,
+          }),
+          organizationSlug: organization.slug,
+          user,
+        });
+
+        expect(actual).toMatchObject({ init: { status: 503 } });
+        expect(stripeCalled).toEqual(false);
+      },
+    );
+
+    test("given: an admin or owner request missing autoRenewalConsent, should: return 400 without opening Stripe checkout", async () => {
+      let checkoutSessionCalled = false;
+      const checkoutListener = ({ request }: { request: Request }) => {
+        if (new URL(request.url).pathname === "/v1/checkout/sessions") {
+          checkoutSessionCalled = true;
+        }
+      };
+      server.events.on("response:mocked", checkoutListener);
+      onTestFinished(() => {
+        server.events.removeListener("response:mocked", checkoutListener);
+      });
+
+      const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
+        role: OrganizationMembershipRole.owner,
+      });
+
+      const actual = await sendAuthenticatedRequest({
+        formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+        organizationSlug: organization.slug,
+        user,
+      });
+
+      expect(actual).toMatchObject({
+        data: {
+          result: {
+            error: {
+              fieldErrors: {
+                autoRenewalConsent: expect.arrayContaining([
+                  "billing:noCurrentPlanModal.autoRenewalConsentRequired",
+                ]),
+              },
+            },
+          },
+        },
+        init: { status: 400 },
+      });
+      expect(checkoutSessionCalled).toEqual(false);
+    });
+
     test("given: a valid request from a member, should: return a 403", async () => {
       const { organization, user } = await setupUserWithTrialOrgAndAddAsMember({
         role: OrganizationMembershipRole.member,
       });
 
       const actual = (await sendAuthenticatedRequest({
-        formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+        formData: toFormData({
+          autoRenewalConsent: "on",
+          intent,
+          lookupKey: getRandomLookupKey(),
+        }),
         organizationSlug: organization.slug,
         user,
       })) as DataWithResponseInit<object>;
@@ -347,7 +437,11 @@ describe("/organizations/:organizationSlug/settings/billing route action", () =>
           });
 
         const response = (await sendAuthenticatedRequest({
-          formData: toFormData({ intent, lookupKey: getRandomLookupKey() }),
+          formData: toFormData({
+            autoRenewalConsent: "on",
+            intent,
+            lookupKey: getRandomLookupKey(),
+          }),
           organizationSlug: organization.slug,
           user,
         })) as Response;
@@ -393,6 +487,7 @@ describe("/organizations/:organizationSlug/settings/billing route action", () =>
 
         const actual = (await sendAuthenticatedRequest({
           formData: toFormData({
+            autoRenewalConsent: "on",
             intent,
             lookupKey: priceLookupKeysByTierAndInterval.low.monthly,
           }),
@@ -429,6 +524,7 @@ describe("/organizations/:organizationSlug/settings/billing route action", () =>
 
         const actual = (await sendAuthenticatedRequest({
           formData: toFormData({
+            autoRenewalConsent: "on",
             intent,
             lookupKey: priceLookupKeysByTierAndInterval.low.monthly,
           }),

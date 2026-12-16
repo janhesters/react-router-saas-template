@@ -242,10 +242,28 @@ test.describe("billing page", () => {
     await expect(
       hobbyAnnual.getByText(/\$15\s*\/user per month/i),
     ).toBeVisible();
-    await expect(hobbyAnnual.getByText(/-10%/i)).toBeVisible();
+    await expect(hobbyAnnual.getByText(/-11%/i)).toBeVisible();
     await expect(
       hobbyAnnual.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "annual_hobby_planv2");
+    await expect(
+      hobbyAnnual.getByText(
+        /billed annually \(\$180\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+
+    // Auto-renewal affirmative consent checkbox is shown unchecked and blocks submission until checked
+    const consentCheckbox = modal.getByRole("checkbox", {
+      name: /automatically renews/i,
+    });
+    await expect(consentCheckbox).toBeVisible();
+    await expect(consentCheckbox).not.toBeChecked();
+    await hobbyAnnual.getByRole("button", { name: /subscribe now/i }).click();
+    await expect(
+      modal.getByText(
+        /please agree to the automatic renewal terms before continuing to checkout/i,
+      ),
+    ).toBeVisible();
 
     // Startup card
     const startupAnnual = annualPanel.locator(
@@ -254,7 +272,7 @@ test.describe("billing page", () => {
     await expect(
       startupAnnual.getByText(/\$25\s*\/user per month/i),
     ).toBeVisible();
-    await expect(startupAnnual.getByText(/-15%/i)).toBeVisible();
+    await expect(startupAnnual.getByText(/-16%/i)).toBeVisible();
     await expect(
       startupAnnual.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "annual_startup_planv2");
@@ -266,7 +284,7 @@ test.describe("billing page", () => {
     await expect(
       businessAnnual.getByText(/\$45\s*\/user per month/i),
     ).toBeVisible();
-    await expect(businessAnnual.getByText(/-20%/i)).toBeVisible();
+    await expect(businessAnnual.getByText(/-18%/i)).toBeVisible();
     await expect(
       businessAnnual.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "annual_business_planv2");
@@ -296,7 +314,7 @@ test.describe("billing page", () => {
     await expect(
       hobbyMonthly.getByText(/\$17\s*\/user per month/i),
     ).toBeVisible();
-    await expect(hobbyMonthly.getByText(/-10%/i)).toHaveCount(0);
+    await expect(hobbyMonthly.getByText(/-11%/i)).toHaveCount(0);
     await expect(
       hobbyMonthly.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "monthly_hobby_planv2");
@@ -308,7 +326,7 @@ test.describe("billing page", () => {
     await expect(
       startupMonthly.getByText(/\$30\s*\/user per month/i),
     ).toBeVisible();
-    await expect(startupMonthly.getByText(/-15%/i)).toHaveCount(0);
+    await expect(startupMonthly.getByText(/-16%/i)).toHaveCount(0);
     await expect(
       startupMonthly.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "monthly_startup_planv2");
@@ -320,10 +338,15 @@ test.describe("billing page", () => {
     await expect(
       businessMonthly.getByText(/\$55\s*\/user per month/i),
     ).toBeVisible();
-    await expect(businessMonthly.getByText(/-20%/i)).toHaveCount(0);
+    await expect(businessMonthly.getByText(/-18%/i)).toHaveCount(0);
     await expect(
       businessMonthly.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "monthly_business_planv2");
+    await expect(
+      businessMonthly.getByText(
+        /billed monthly \(\$55\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
 
     // Close the modal
     await modal.getByRole("button", { name: /close/i }).click();
@@ -643,7 +666,7 @@ test.describe("billing page", () => {
       planModal.getByRole("tab", { name: /monthly/i }),
     ).toHaveAttribute("aria-selected", "true");
     await expect(
-      planModal.getByText(/save up to 20% on the annual plan\./i),
+      planModal.getByText(/save up to 18% on the annual plan\./i),
     ).toBeVisible();
 
     // Monthly panel:
