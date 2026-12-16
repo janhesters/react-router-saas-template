@@ -48,6 +48,18 @@ export async function upsertUserAccountInDatabaseBySupabaseUserId({
 /* READ */
 
 /**
+ * Retrieves an account deletion tombstone by its Supabase user ID.
+ *
+ * @param supabaseUserId - The Supabase user ID to look up.
+ * @returns The account deletion record or null.
+ */
+export async function retrieveAccountDeletionFromDatabaseBySupabaseUserId(
+  supabaseUserId: UserAccount["supabaseUserId"],
+) {
+  return prisma.accountDeletion.findUnique({ where: { supabaseUserId } });
+}
+
+/**
  * Retrieves a user account by its id.
  *
  * @param id The id of the user account.

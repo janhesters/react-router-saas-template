@@ -46,9 +46,24 @@ export default {
     title: "Welcome back",
   },
   register: {
+    ageGate: {
+      backToHome: "Back to home",
+      blockedAlertTitle: "Registration unavailable",
+      blockedDescription:
+        "You do not meet the minimum age requirement to create an account at this time.",
+      blockedTitle: "Unable to create an account",
+      oauthRequiredDescription:
+        "Please enter your date of birth on the registration page before continuing with Google.",
+      oauthRequiredTitle: "Complete registration",
+    },
+    dateOfBirthDescription:
+      "We use your date of birth to confirm you meet the minimum age requirement.",
+    dateOfBirthLabel: "Date of birth",
     emailLabel: "Email",
     emailPlaceholder: "you@example.com",
     errors: {
+      dateOfBirthRequired: "Please enter your date of birth.",
+      invalidDateOfBirth: "Please enter a valid date of birth.",
       invalidEmail: "Please enter a valid email address.",
     },
     form: {

@@ -1,6 +1,25 @@
 import { describe, expect, test } from "vitest";
 
-import { getIsAwaitingEmailConfirmation } from "./user-authentication-helpers";
+import {
+  getIsAgeGateBlocked,
+  getIsAwaitingEmailConfirmation,
+} from "./user-authentication-helpers";
+
+describe("getIsAgeGateBlocked()", () => {
+  test("given: an object with isAgeGateBlocked true, should: return true", () => {
+    const actual = getIsAgeGateBlocked({ isAgeGateBlocked: true });
+    const expected = true;
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: an object without isAgeGateBlocked or non-true value, should: return false", () => {
+    expect(getIsAgeGateBlocked({ isAgeGateBlocked: false })).toEqual(false);
+    expect(getIsAgeGateBlocked({})).toEqual(false);
+    expect(getIsAgeGateBlocked(null)).toEqual(false);
+    expect(getIsAgeGateBlocked(undefined)).toEqual(false);
+  });
+});
 
 describe("getIsAwaitingEmailConfirmation()", () => {
   test("given: a valid AuthOtpResponse data with email, should: return true", () => {

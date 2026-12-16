@@ -1,5 +1,15 @@
 import type { AuthOtpResponse } from "@supabase/supabase-js";
 
+export function getIsAgeGateBlocked(
+  data: unknown,
+): data is { isAgeGateBlocked: true } {
+  if (typeof data !== "object" || data === null) {
+    return false;
+  }
+
+  return "isAgeGateBlocked" in data && data.isAgeGateBlocked === true;
+}
+
 export function getIsAwaitingEmailConfirmation(
   data: unknown,
 ): data is AuthOtpResponse["data"] & { email: string } {
