@@ -46,9 +46,24 @@ export default {
     title: "Willkommen zurück",
   },
   register: {
+    ageGate: {
+      backToHome: "Zurück zur Startseite",
+      blockedAlertTitle: "Registrierung nicht möglich",
+      blockedDescription:
+        "Du erfüllst derzeit nicht das Mindestalter, um ein Konto zu erstellen.",
+      blockedTitle: "Konto kann nicht erstellt werden",
+      oauthRequiredDescription:
+        "Bitte gib dein Geburtsdatum auf der Registrierungsseite ein, bevor du mit Google fortfährst.",
+      oauthRequiredTitle: "Registrierung abschließen",
+    },
+    dateOfBirthDescription:
+      "Wir verwenden dein Geburtsdatum, um zu prüfen, ob du das Mindestalter erfüllst.",
+    dateOfBirthLabel: "Geburtsdatum",
     emailLabel: "E-Mail",
     emailPlaceholder: "du@beispiel.de",
     errors: {
+      dateOfBirthRequired: "Bitte gib dein Geburtsdatum ein.",
+      invalidDateOfBirth: "Bitte gib ein gültiges Geburtsdatum ein.",
       invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
     },
     form: {

@@ -14,9 +14,15 @@ import {
   acceptInviteLink,
 } from "~/features/organizations/organizations-helpers.server";
 import {
+  retrieveAccountDeletionFromDatabaseBySupabaseUserId,
   retrieveUserAccountFromDatabaseBySupabaseUserId,
   upsertUserAccountInDatabaseBySupabaseUserId,
 } from "~/features/user-accounts/user-accounts-model.server";
+import {
+  destroyAgeGateSession,
+  getAgeGateStatusFromSession,
+} from "~/features/user-authentication/registration/age-gate-session.server";
+import { supabaseAdminClient } from "~/features/user-authentication/supabase.server";
 import { anonymousContext } from "~/features/user-authentication/user-authentication-middleware.server";
 import { getVerifiedUserEmail } from "~/features/user-authentication/verified-email-helpers";
 import { combineHeaders } from "~/utils/combine-headers.server";
@@ -60,6 +66,49 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     const maybeUser = await retrieveUserAccountFromDatabaseBySupabaseUserId(
       user.id,
     );
+
+    if (!maybeUser) {
+      const deletion =
+        await retrieveAccountDeletionFromDatabaseBySupabaseUserId(user.id);
+
+      if (deletion) {
+        throw new Response("This account has been deleted.", { status: 410 });
+      }
+
+      const ageGateStatus = await getAgeGateStatusFromSession(request);
+
+      if (ageGateStatus !== "verified") {
+        await supabase.auth.signOut();
+        try {
+          await supabaseAdminClient.auth.admin.deleteUser(user.id);
+        } catch {
+          // Best-effort cleanup of the unverified OAuth user.
+        }
+
+        if (ageGateStatus === "blocked") {
+          return redirect(href("/register"), {
+            headers: combineHeaders(inviteLinkHeaders, emailInviteHeaders),
+          });
+        }
+
+        return redirectWithToast(
+          href("/register"),
+          {
+            description: i18n.t(
+              "userAuthentication:register.ageGate.oauthRequiredDescription",
+            ),
+            title: i18n.t(
+              "userAuthentication:register.ageGate.oauthRequiredTitle",
+            ),
+            type: "info",
+          },
+          {
+            headers: combineHeaders(inviteLinkHeaders, emailInviteHeaders),
+          },
+        );
+      }
+    }
+
     const userProfile = await upsertUserAccountInDatabaseBySupabaseUserId({
       email,
       supabaseUserId: user.id,
@@ -162,6 +211,8 @@ export async function loader({ context, request }: Route.LoaderArgs) {
       });
     }
 
+    const ageGateClearHeaders = await destroyAgeGateSession(request);
+
     if (emailInviteInfo) {
       const acceptance = await acceptEmailInvite({
         emailInviteToken: emailInviteInfo.emailInviteToken,
@@ -177,6 +228,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
       return redirect(onboardingPath, {
         headers: combineHeaders(
+          ageGateClearHeaders,
           inviteLinkHeaders,
           await destroyEmailInviteInfoSession(request),
           await destroyInviteLinkInfoSession(request),
@@ -209,6 +261,7 @@ export async function loader({ context, request }: Route.LoaderArgs) {
           },
           {
             headers: combineHeaders(
+              ageGateClearHeaders,
               emailInviteHeaders,
               await destroyInviteLinkInfoSession(request),
             ),
@@ -218,7 +271,11 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     }
 
     return redirect(href("/onboarding"), {
-      headers: combineHeaders(inviteLinkHeaders, emailInviteHeaders),
+      headers: combineHeaders(
+        ageGateClearHeaders,
+        inviteLinkHeaders,
+        emailInviteHeaders,
+      ),
     });
   } catch (error) {
     console.log(error);

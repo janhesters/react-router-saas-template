@@ -1,4 +1,4 @@
-import { IconMail } from "@tabler/icons-react";
+import { IconAlertCircle, IconMail } from "@tabler/icons-react";
 import { Trans, useTranslation } from "react-i18next";
 import { data, Form, href, Link, useNavigation } from "react-router";
 import * as z from "zod";
@@ -6,6 +6,7 @@ import * as z from "zod";
 import type { Route } from "./+types/register";
 import { GeneralErrorBoundary } from "~/components/general-error-boundary";
 import { GooggleIcon } from "~/components/svgs/google-icon";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button, buttonVariants } from "~/components/ui/button";
 import {
   Field,
@@ -16,6 +17,7 @@ import {
   FieldSeparator,
   FieldSet,
 } from "~/components/ui/field";
+import { Input } from "~/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -24,11 +26,16 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { getInstance } from "~/features/localization/i18next-middleware.server";
 import { getInviteInfoForAuthRoutes } from "~/features/organizations/organizations-helpers.server";
+import { getTodayIsoDate } from "~/features/user-authentication/registration/age-gate";
+import { getAgeGateStatusFromSession } from "~/features/user-authentication/registration/age-gate-session.server";
 import { registerAction } from "~/features/user-authentication/registration/register-action.server";
-import { registerWithEmailSchema } from "~/features/user-authentication/registration/registration-schemas";
+import { registerFormSchema } from "~/features/user-authentication/registration/registration-schemas";
 import { RegistrationVerificationAwaiting } from "~/features/user-authentication/registration/registration-verification-awaiting";
 import { registerIntents } from "~/features/user-authentication/user-authentication-constants";
-import { getIsAwaitingEmailConfirmation } from "~/features/user-authentication/user-authentication-helpers";
+import {
+  getIsAgeGateBlocked,
+  getIsAwaitingEmailConfirmation,
+} from "~/features/user-authentication/user-authentication-helpers";
 import { cn } from "~/lib/utils";
 import { useForm } from "~/utils/conform";
 import { getPageTitle } from "~/utils/get-page-title.server";
@@ -40,11 +47,16 @@ export const REGISTER_WITH_GOOGLE_INTENT = registerIntents.registerWithGoogle;
 
 export async function loader({ context, request }: Route.LoaderArgs) {
   const i18n = getInstance(context);
-  const linkData = await getInviteInfoForAuthRoutes(request);
+  const [linkData, ageGateStatus] = await Promise.all([
+    getInviteInfoForAuthRoutes(request),
+    getAgeGateStatusFromSession(request),
+  ]);
 
   return data(
     {
       inviteLinkInfo: linkData.inviteLinkInfo,
+      isAgeGateBlocked: ageGateStatus === "blocked",
+      maxDateOfBirth: getTodayIsoDate(),
       pageTitle: getPageTitle(
         i18n.t.bind(i18n),
         "userAuthentication:register.pageTitle",
@@ -69,12 +81,14 @@ export default function RegisterRoute({
   const { t } = useTranslation("userAuthentication", {
     keyPrefix: "register",
   });
-  const { inviteLinkInfo } = loaderData;
+  const { inviteLinkInfo, maxDateOfBirth } = loaderData;
 
+  const isAgeGateBlocked =
+    loaderData.isAgeGateBlocked || getIsAgeGateBlocked(actionData);
   const isAwaitingEmailConfirmation =
     getIsAwaitingEmailConfirmation(actionData);
 
-  const { fields, form } = useForm(registerWithEmailSchema, {
+  const { fields, form } = useForm(registerFormSchema, {
     lastResult: actionData?.result,
   });
 
@@ -84,6 +98,32 @@ export default function RegisterRoute({
   const isRegisteringWithGoogle =
     navigation.formData?.get("intent") === REGISTER_WITH_GOOGLE_INTENT;
   const isSubmitting = isRegisteringWithEmail || isRegisteringWithGoogle;
+
+  if (isAgeGateBlocked) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-1 text-center">
+          <h1 className="text-2xl font-bold">{t("ageGate.blockedTitle")}</h1>
+        </div>
+
+        <Alert>
+          <IconAlertCircle />
+          <AlertTitle>{t("ageGate.blockedAlertTitle")}</AlertTitle>
+          <AlertDescription>{t("ageGate.blockedDescription")}</AlertDescription>
+        </Alert>
+
+        <Link
+          className={buttonVariants({
+            className: "w-full",
+            variant: "outline",
+          })}
+          to={href("/")}
+        >
+          {t("ageGate.backToHome")}
+        </Link>
+      </div>
+    );
+  }
 
   if (isAwaitingEmailConfirmation) {
     return (
@@ -116,9 +156,25 @@ export default function RegisterRoute({
           </p>
         </div>
 
-        {/* Email Registration Form */}
         <Form method="POST" {...form.props}>
           <FieldGroup>
+            <Field data-invalid={fields.dateOfBirth.ariaInvalid}>
+              <FieldLabel htmlFor={fields.dateOfBirth.id}>
+                {t("dateOfBirthLabel")}
+              </FieldLabel>
+              <Input
+                {...fields.dateOfBirth.inputProps}
+                autoComplete="bday"
+                max={maxDateOfBirth}
+                type="date"
+              />
+              <FieldDescription>{t("dateOfBirthDescription")}</FieldDescription>
+              <FieldError
+                errors={fields.dateOfBirth.errors}
+                id={fields.dateOfBirth.errorId}
+              />
+            </Field>
+
             <Field data-invalid={fields.email.ariaInvalid}>
               <FieldLabel htmlFor={fields.email.id}>
                 {t("emailLabel")}
@@ -155,31 +211,28 @@ export default function RegisterRoute({
                 )}
               </Button>
             </Field>
+
+            <FieldSeparator>{t("separator")}</FieldSeparator>
+
+            <Field>
+              <Button
+                name="intent"
+                type="submit"
+                value={REGISTER_WITH_GOOGLE_INTENT}
+                variant="outline"
+              >
+                {isRegisteringWithGoogle ? (
+                  <>
+                    <Spinner /> {t("googleButton")}
+                  </>
+                ) : (
+                  <>
+                    <GooggleIcon /> {t("googleButton")}
+                  </>
+                )}
+              </Button>
+            </Field>
           </FieldGroup>
-        </Form>
-
-        <FieldSeparator>{t("separator")}</FieldSeparator>
-
-        {/* Google Registration Form */}
-        <Form method="POST">
-          <Field>
-            <Button
-              name="intent"
-              type="submit"
-              value={REGISTER_WITH_GOOGLE_INTENT}
-              variant="outline"
-            >
-              {isRegisteringWithGoogle ? (
-                <>
-                  <Spinner /> {t("googleButton")}
-                </>
-              ) : (
-                <>
-                  <GooggleIcon /> {t("googleButton")}
-                </>
-              )}
-            </Button>
-          </Field>
         </Form>
 
         <Field>
