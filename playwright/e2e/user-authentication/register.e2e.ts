@@ -6,6 +6,7 @@ import {
   setupEmailInviteCookie,
   setupInviteLinkCookie,
   setupOrganizationAndLoginAsMember,
+  waitForHydration,
 } from "../../utils";
 import { EMAIL_INVITE_INFO_SESSION_NAME } from "~/features/organizations/accept-email-invite/accept-email-invite-constants";
 import { INVITE_LINK_INFO_SESSION_NAME } from "~/features/organizations/accept-invite-link/accept-invite-link-constants";
@@ -191,6 +192,40 @@ test.describe("register page", () => {
         page.getByRole("button", { name: /request new verification link/i }),
       ).toBeDisabled();
     });
+
+    test("given: a logged out user waiting for the verification email, should: send another verification link without asking for the date of birth again", async ({
+      page,
+    }) => {
+      const userAccount = createPopulatedUserAccount();
+      await page.clock.install();
+
+      await page.goto(path);
+      await waitForHydration(page);
+
+      await page.getByLabel(/date of birth/i).fill(adultDateOfBirth);
+      await page.getByLabel(/email/i).fill(userAccount.email);
+      await page.getByRole("button", { name: /create account/i }).click();
+      await expect(page.getByText(/verify your email/i)).toBeVisible();
+
+      const resendButton = page.getByRole("button", {
+        name: /request new verification link/i,
+      });
+      await expect(resendButton).toBeDisabled();
+      await page.clock.runFor("01:01");
+      await expect(resendButton).toBeEnabled();
+
+      const resendResponse = page.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === "/register.data",
+      );
+      await resendButton.click();
+
+      expect((await resendResponse).status()).toEqual(200);
+      await expect(page.getByText(/verify your email/i)).toBeVisible();
+      await expect(resendButton).toBeDisabled();
+      await expect(page.getByLabel(/date of birth/i)).toHaveCount(0);
+    });
   });
 
   test.describe("google registration", () => {
@@ -225,6 +260,7 @@ test.describe("register page", () => {
       });
 
       await page.goto(path);
+      await waitForHydration(page);
 
       await page.getByLabel(/date of birth/i).fill(adultDateOfBirth);
 
@@ -251,6 +287,7 @@ test.describe("register page", () => {
       });
 
       await page.goto(path);
+      await waitForHydration(page);
 
       await page.getByLabel(/date of birth/i).fill(getUnderageDateOfBirth());
       await page.getByRole("button", { name: /continue with google/i }).click();

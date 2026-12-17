@@ -7,6 +7,7 @@ import {
   setupEmailInviteCookie,
   setupInviteLinkCookie,
   setupOrganizationAndLoginAsMember,
+  waitForHydration,
 } from "../../utils";
 import { EMAIL_INVITE_INFO_SESSION_NAME } from "~/features/organizations/accept-email-invite/accept-email-invite-constants";
 import { INVITE_LINK_INFO_SESSION_NAME } from "~/features/organizations/accept-invite-link/accept-invite-link-constants";
@@ -176,6 +177,7 @@ test.describe("login page", () => {
       });
 
       await page.goto(path);
+      await waitForHydration(page);
 
       // Click the Google login button.
       const googleLoginButton = page.getByRole("button", {
