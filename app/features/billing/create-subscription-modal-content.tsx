@@ -1,7 +1,7 @@
 /* oxlint-disable typescript/no-non-null-assertion -- Checks ensure for null values */
 import { IconCheck } from "@tabler/icons-react";
-import type { ComponentProps } from "react";
-import { useState } from "react";
+import type { ComponentProps, FormEvent } from "react";
+import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Form, href, Link, useNavigation } from "react-router";
 
@@ -23,10 +23,18 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "./pricing";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "~/components/ui/field";
 import { Separator } from "~/components/ui/separator";
 import { Spinner } from "~/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -47,6 +55,17 @@ export function CreateSubscriptionModalContent({
     keyPrefix: "noCurrentPlanModal",
   });
   const [billingPeriod, setBillingPeriod] = useState("annual");
+  const [hasAutoRenewalConsent, setHasAutoRenewalConsent] = useState(false);
+  const [showConsentError, setShowConsentError] = useState(false);
+  const consentCheckboxId = useId();
+  const consentErrorId = useId();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (!hasAutoRenewalConsent) {
+      event.preventDefault();
+      setShowConsentError(true);
+    }
+  };
 
   const navigation = useNavigation();
   const isSubmitting =
@@ -107,7 +126,7 @@ export function CreateSubscriptionModalContent({
   );
 
   return (
-    <Form method="post" replace>
+    <Form method="post" onSubmit={handleSubmit} replace>
       {unavailable.length > 0 && (
         <Alert className="mb-4">
           <AlertTitle>{tModal("disabledPlansAlert.title")}</AlertTitle>
@@ -149,6 +168,55 @@ export function CreateSubscriptionModalContent({
             )}
           </div>
 
+          <div className="mb-4 rounded-lg border bg-muted/40 p-3">
+            <Field
+              data-invalid={showConsentError || undefined}
+              orientation="horizontal"
+            >
+              <Checkbox
+                aria-describedby={showConsentError ? consentErrorId : undefined}
+                aria-invalid={showConsentError || undefined}
+                checked={hasAutoRenewalConsent}
+                id={consentCheckboxId}
+                name="autoRenewalConsent"
+                onCheckedChange={(checked) => {
+                  const isChecked = checked === true;
+                  setHasAutoRenewalConsent(isChecked);
+                  if (isChecked) {
+                    setShowConsentError(false);
+                  }
+                }}
+                value="on"
+              />
+
+              <FieldContent>
+                <FieldLabel
+                  className="inline font-normal"
+                  htmlFor={consentCheckboxId}
+                >
+                  <Trans
+                    components={{
+                      tos: (
+                        <Link
+                          className="underline underline-offset-4 hover:text-primary"
+                          to={href("/terms-of-service")}
+                        />
+                      ),
+                    }}
+                    i18nKey="noCurrentPlanModal.autoRenewalConsentLabel"
+                    ns="billing"
+                  />
+                </FieldLabel>
+
+                {showConsentError && (
+                  <FieldError id={consentErrorId}>
+                    {tModal("autoRenewalConsentRequired")}
+                  </FieldError>
+                )}
+              </FieldContent>
+            </Field>
+          </div>
+
           <TabsContent value="monthly">
             <TierContainer>
               <TierGrid>
@@ -179,6 +247,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "low")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsMonthly", { monthlyPrice: "$17" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -225,6 +297,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "mid")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsMonthly", { monthlyPrice: "$30" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -275,6 +351,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("monthly", "high")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsMonthly", { monthlyPrice: "$55" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -332,6 +412,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "low")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsAnnual", { annualPrice: "$180" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -381,6 +465,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "mid")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsAnnual", { annualPrice: "$300" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -433,6 +521,10 @@ export function CreateSubscriptionModalContent({
                       type="submit"
                       {...getButtonProps("annual", "high")}
                     />
+
+                    <TierRenewalTerms>
+                      {t("renewalTermsAnnual", { annualPrice: "$540" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />

@@ -22,6 +22,7 @@ import {
   TierCardTitle,
   TierContainer,
   TierGrid,
+  TierRenewalTerms,
 } from "~/features/billing/pricing";
 import { Footer } from "~/features/landing/footer";
 import { Header } from "~/features/landing/header";
@@ -139,6 +140,10 @@ export default function PricingRoute() {
                     </TierCardDescription>
 
                     <Button className="w-full">{t("plans.mid.cta")}</Button>
+
+                    <TierRenewalTerms>
+                      {t("trialRenewalTermsMonthly", { monthlyPrice: "$30" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -184,6 +189,10 @@ export default function PricingRoute() {
                     </TierCardDescription>
 
                     <Button className="w-full">{t("plans.high.cta")}</Button>
+
+                    <TierRenewalTerms>
+                      {t("trialRenewalTermsMonthly", { monthlyPrice: "$55" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -270,6 +279,10 @@ export default function PricingRoute() {
                     </TierCardDescription>
 
                     <Button className="w-full">{t("plans.mid.cta")}</Button>
+
+                    <TierRenewalTerms>
+                      {t("trialRenewalTermsAnnual", { annualPrice: "$300" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />
@@ -317,6 +330,10 @@ export default function PricingRoute() {
                     </TierCardDescription>
 
                     <Button className="w-full">{t("plans.high.cta")}</Button>
+
+                    <TierRenewalTerms>
+                      {t("trialRenewalTermsAnnual", { annualPrice: "$540" })}
+                    </TierRenewalTerms>
                   </TierCardHeader>
 
                   <Separator />

@@ -1,6 +1,8 @@
 import { href } from "react-router";
 import type Stripe from "stripe";
 
+import type { StripeBillingInterval } from "./billing-helpers";
+import { getCheckoutRenewalTermsMessage } from "./billing-helpers";
 import { stripeAdmin } from "~/features/billing/stripe-admin.server";
 import { withOrganizationMutationLock } from "~/features/organizations/deletion/organization-mutation-lock.server";
 import type { Organization, UserAccount } from "~/generated/client";
@@ -20,12 +22,14 @@ import { prisma } from "~/utils/database.server";
  */
 export async function createStripeCheckoutSession({
   baseUrl,
+  interval,
   organizationId,
   priceId,
   purchasedById,
   seatsUsed,
 }: {
   baseUrl: string;
+  interval?: StripeBillingInterval;
   organizationId: Organization["id"];
   priceId: string;
   purchasedById: UserAccount["id"];
@@ -70,6 +74,11 @@ export async function createStripeCheckoutSession({
           "/organizations/:organizationSlug/settings/billing",
           { organizationSlug },
         )}`,
+        custom_text: {
+          submit: {
+            message: getCheckoutRenewalTermsMessage({ baseUrl, interval }),
+          },
+        },
         customer: customerId,
         customer_update: { address: "auto", name: "auto", shipping: "auto" },
         line_items: [{ price: priceId, quantity: seatsUsed }],

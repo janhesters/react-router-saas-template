@@ -303,4 +303,41 @@ describe("CancelOrModifySubscriptionModalContent component", () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  test("given: an active subscriber opens plan management, should: display auto-renewal terms and a terms of service link next to plan switch buttons", async () => {
+    const user = userEvent.setup();
+    const props = createProps({
+      currentTier: "mid",
+      currentTierInterval: "annual",
+    });
+    const RouterStub = createRoutesStub([
+      {
+        Component: () => <CancelOrModifySubscriptionModalContent {...props} />,
+        path: "/",
+      },
+    ]);
+
+    render(<RouterStub initialEntries={["/"]} />);
+
+    expect(
+      screen.getByText(
+        /plan changes continue your automatically renewing subscription/i,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /terms of service/i }),
+    ).toHaveAttribute("href", "/terms-of-service");
+    expect(
+      screen.getByText(
+        /billed annually \(\$540\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("tab", { name: /monthly/i }));
+    expect(
+      screen.getByText(
+        /billed monthly \(\$55\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
+  });
 });

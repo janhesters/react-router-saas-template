@@ -246,6 +246,24 @@ test.describe("billing page", () => {
     await expect(
       hobbyAnnual.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "annual_hobby_planv2");
+    await expect(
+      hobbyAnnual.getByText(
+        /billed annually \(\$180\/user\/year\)\. auto-renews yearly until cancelled/i,
+      ),
+    ).toBeVisible();
+
+    // Auto-renewal affirmative consent checkbox is shown unchecked and blocks submission until checked
+    const consentCheckbox = modal.getByRole("checkbox", {
+      name: /automatically renews/i,
+    });
+    await expect(consentCheckbox).toBeVisible();
+    await expect(consentCheckbox).not.toBeChecked();
+    await hobbyAnnual.getByRole("button", { name: /subscribe now/i }).click();
+    await expect(
+      modal.getByText(
+        /please agree to the automatic renewal terms before continuing to checkout/i,
+      ),
+    ).toBeVisible();
 
     // Startup card
     const startupAnnual = annualPanel.locator(
@@ -324,6 +342,11 @@ test.describe("billing page", () => {
     await expect(
       businessMonthly.getByRole("button", { name: /subscribe now/i }),
     ).toHaveAttribute("value", "monthly_business_planv2");
+    await expect(
+      businessMonthly.getByText(
+        /billed monthly \(\$55\/user\/month\)\. auto-renews monthly until cancelled/i,
+      ),
+    ).toBeVisible();
 
     // Close the modal
     await modal.getByRole("button", { name: /close/i }).click();
