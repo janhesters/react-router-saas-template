@@ -6,10 +6,21 @@ const nonEmptyString = z
   .min(1)
   .refine(hasNoSurroundingWhitespace, "Remove surrounding whitespace.");
 const optionalNonEmptyString = nonEmptyString.optional();
+const optionalEmail = z
+  .email()
+  .refine(hasNoSurroundingWhitespace, "Remove surrounding whitespace.")
+  .optional();
 const secret = z
   .string()
   .min(32)
   .refine(hasNoSurroundingWhitespace, "Remove surrounding whitespace.");
+
+const dmcaCoreFields = [
+  "DMCA_AGENT_ADDRESS",
+  "DMCA_AGENT_EMAIL",
+  "DMCA_AGENT_NAME",
+  "DMCA_AGENT_PHONE",
+] as const;
 
 export const serverEnvSchema = z
   .object({
@@ -17,6 +28,11 @@ export const serverEnvSchema = z
     APP_URL: z.url(),
     COOKIE_SECRET: secret,
     DATABASE_URL: nonEmptyString,
+    DMCA_AGENT_ADDRESS: optionalNonEmptyString,
+    DMCA_AGENT_EMAIL: optionalEmail,
+    DMCA_AGENT_NAME: optionalNonEmptyString,
+    DMCA_AGENT_ORGANIZATION: optionalNonEmptyString,
+    DMCA_AGENT_PHONE: optionalNonEmptyString,
     EMAIL_MOCKS: z.literal("true").optional(),
     HONEYPOT_SECRET: secret,
     MOCKS: z.literal("true").optional(),
@@ -41,6 +57,23 @@ export const serverEnvSchema = z
     VITE_SUPABASE_URL: z.url(),
   })
   .superRefine((environment, context) => {
+    const hasAnyDmcaSetting = [
+      ...dmcaCoreFields,
+      "DMCA_AGENT_ORGANIZATION" as const,
+    ].some((field) => environment[field] !== undefined);
+
+    if (hasAnyDmcaSetting) {
+      for (const field of dmcaCoreFields) {
+        if (!environment[field]) {
+          context.addIssue({
+            code: "custom",
+            message: `${field} is required when configuring a DMCA designated agent.`,
+            path: [field],
+          });
+        }
+      }
+    }
+
     if (environment.NODE_ENV !== "production") {
       return;
     }
