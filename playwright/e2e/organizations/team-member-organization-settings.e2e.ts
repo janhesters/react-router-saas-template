@@ -120,6 +120,18 @@ async function teardownMultipleMembers({
 const getMembersPagePath = (slug: string) =>
   `/organizations/${slug}/settings/members`;
 
+/**
+ * Resolves once the members action answered a role change. The role switcher
+ * shows the new role while the request is still in flight, so a database
+ * check must wait for this answer instead of the visible role.
+ */
+const waitForRoleChangeSaved = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname.endsWith("/settings/members.data"),
+  );
+
 /** An invite link page URL whose only query is a nonempty token. */
 const inviteLinkHref =
   /^https?:\/\/[^/]+\/organizations\/invite-link\?token=[^&#]+$/;
@@ -496,6 +508,7 @@ test.describe("organization settings members page", () => {
           page.getByRole("button", { name: /^owner$/i }),
         ).toBeHidden(); // Admin cannot promote to Owner
         // Click change to Admin
+        const roleChangeSaved = waitForRoleChangeSaved(page);
         await changeToAdminButton.click();
 
         // UI should ideally update after fetcher returns, check for the "Admin" button now
@@ -511,6 +524,7 @@ test.describe("organization settings members page", () => {
         ).toBeVisible();
 
         // Check DB
+        await roleChangeSaved;
         const updatedMembership =
           await retrieveOrganizationMembershipFromDatabaseByUserIdAndOrganizationId(
             { organizationId: organization.id, userId: memberUser.id },
@@ -560,6 +574,7 @@ test.describe("organization settings members page", () => {
       await expect(
         page.getByRole("combobox", { name: /select new role/i }),
       ).toBeVisible();
+      const deactivationSaved = waitForRoleChangeSaved(page);
       await page.getByRole("button", { name: /deactivated/i }).click();
       await page.keyboard.press("Escape"); // Close the dropdown
       await expect(
@@ -570,6 +585,7 @@ test.describe("organization settings members page", () => {
       ).toBeVisible();
 
       // Check DB
+      await deactivationSaved;
       const updatedMembership =
         await retrieveOrganizationMembershipFromDatabaseByUserIdAndOrganizationId(
           { organizationId: organization.id, userId: memberUser.id },
@@ -656,6 +672,7 @@ test.describe("organization settings members page", () => {
       await expect(
         page.getByRole("combobox", { name: /select new role/i }),
       ).toBeVisible();
+      const promotionSaved = waitForRoleChangeSaved(page);
       await page.getByRole("button", { name: /owner/i }).click();
       await page.keyboard.press("Escape"); // Close the dropdown
       await expect(
@@ -697,6 +714,7 @@ test.describe("organization settings members page", () => {
       // ).toBeVisible();
 
       // Check DB for member
+      await promotionSaved;
       const updatedMemberMembership =
         await retrieveOrganizationMembershipFromDatabaseByUserIdAndOrganizationId(
           { organizationId: organization.id, userId: memberUser.id },
@@ -759,6 +777,7 @@ test.describe("organization settings members page", () => {
         await expect(
           page.getByRole("combobox", { name: /select new role/i }),
         ).toBeVisible();
+        const deactivationSaved = waitForRoleChangeSaved(page);
         await page
           .getByRole("button", { name: /deactivated/i })
           .last()
@@ -781,6 +800,7 @@ test.describe("organization settings members page", () => {
         ).toBeVisible();
 
         // Check DB
+        await deactivationSaved;
         const updatedMembership =
           await retrieveOrganizationMembershipFromDatabaseByUserIdAndOrganizationId(
             { organizationId: organization.id, userId: userToDeactivate.id },
