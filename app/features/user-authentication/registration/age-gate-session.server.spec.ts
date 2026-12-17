@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
   createAgeGateBlockedHeaders,
@@ -6,7 +6,11 @@ import {
   destroyAgeGateSession,
   getAgeGateStatusFromSession,
 } from "./age-gate-session.server";
-import { AGE_GATE_SESSION_NAME } from "./registration-constants";
+import {
+  AGE_GATE_BLOCK_MAX_AGE_SECONDS,
+  AGE_GATE_SESSION_NAME,
+  AGE_GATE_VERIFIED_MAX_AGE_SECONDS,
+} from "./registration-constants";
 
 const mapHeaders = (headers: Headers): Headers | undefined => {
   const cookie = headers.get("Set-Cookie");
@@ -84,5 +88,71 @@ describe("Age Gate Session", () => {
     const expected = undefined;
 
     expect(actual).toEqual(expected);
+  });
+
+  describe("server-side expiry", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const readStatusAfter = async ({
+      createHeaders,
+      elapsedSeconds,
+    }: {
+      createHeaders: () => Promise<Headers>;
+      elapsedSeconds: number;
+    }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const issuedAt = new Date("2026-12-17T12:00:00.000Z");
+      vi.setSystemTime(issuedAt);
+      const headers = await createHeaders();
+
+      vi.setSystemTime(issuedAt.getTime() + elapsedSeconds * 1000);
+      const request = new Request("http://example.com/register", {
+        headers: mapHeaders(headers),
+      });
+
+      return getAgeGateStatusFromSession(request);
+    };
+
+    test("given: a verified cookie read just before its lifetime ends, should: read back verified", async () => {
+      const actual = await readStatusAfter({
+        createHeaders: createAgeGateVerifiedHeaders,
+        elapsedSeconds: AGE_GATE_VERIFIED_MAX_AGE_SECONDS - 1,
+      });
+      const expected = "verified";
+
+      expect(actual).toEqual(expected);
+    });
+
+    test("given: a verified cookie replayed after its lifetime ended, should: return undefined", async () => {
+      const actual = await readStatusAfter({
+        createHeaders: createAgeGateVerifiedHeaders,
+        elapsedSeconds: AGE_GATE_VERIFIED_MAX_AGE_SECONDS,
+      });
+      const expected = undefined;
+
+      expect(actual).toEqual(expected);
+    });
+
+    test("given: a blocked cookie read just before its lifetime ends, should: read back blocked", async () => {
+      const actual = await readStatusAfter({
+        createHeaders: createAgeGateBlockedHeaders,
+        elapsedSeconds: AGE_GATE_BLOCK_MAX_AGE_SECONDS - 1,
+      });
+      const expected = "blocked";
+
+      expect(actual).toEqual(expected);
+    });
+
+    test("given: a blocked cookie replayed after its lifetime ended, should: return undefined", async () => {
+      const actual = await readStatusAfter({
+        createHeaders: createAgeGateBlockedHeaders,
+        elapsedSeconds: AGE_GATE_BLOCK_MAX_AGE_SECONDS,
+      });
+      const expected = undefined;
+
+      expect(actual).toEqual(expected);
+    });
   });
 });
