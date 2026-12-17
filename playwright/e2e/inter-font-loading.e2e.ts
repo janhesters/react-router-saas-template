@@ -77,14 +77,23 @@ test.describe("Inter font loading", () => {
         await new Promise((resolve) => setTimeout(resolve, FONT_DELAY_MS));
         await route.continue();
       });
-      const fontArrived = page.waitForResponse((response) =>
-        response.url().includes("/fonts/inter/Inter-Regular.woff2"),
-      );
+      let hasFontArrived = false;
+      const fontArrived = page
+        .waitForResponse((response) =>
+          response.url().includes("/fonts/inter/Inter-Regular.woff2"),
+        )
+        .then(() => {
+          hasFontArrived = true;
+        });
 
       await page.goto(path, { waitUntil: "commit" });
       const quote = page.locator("blockquote");
       await expect(quote).toBeVisible();
+      // Measure the first frame the visitor sees. Layout read by a script
+      // before that can still lack the page's stylesheet.
+      await page.evaluate(nextPaint);
       const beforeFont = await quote.boundingBox();
+      expect(hasFontArrived).toEqual(false);
       await fontArrived;
       await page.evaluate(nextPaint);
       const afterFont = await quote.boundingBox();
