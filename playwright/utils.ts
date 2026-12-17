@@ -36,6 +36,16 @@ import {
 
 dotenv.config();
 
+/**
+ * Waits until React has committed hydration, which React Router's
+ * `<ScrollRestoration />` signals by setting `history.scrollRestoration` to
+ * `"manual"`. A click before that submits the form natively, and Playwright's
+ * `page.route` then misses the redirected request.
+ */
+export async function waitForHydration(page: Page) {
+  await page.waitForFunction(() => history.scrollRestoration === "manual");
+}
+
 export async function expectImageToBeRendered(image: Locator, src?: string) {
   await expect(image).toBeVisible();
   if (src) {
