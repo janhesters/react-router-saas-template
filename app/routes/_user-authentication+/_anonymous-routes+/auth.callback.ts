@@ -23,6 +23,7 @@ import {
   getAgeGateStatusFromSession,
 } from "~/features/user-authentication/registration/age-gate-session.server";
 import { supabaseAdminClient } from "~/features/user-authentication/supabase.server";
+import { getIsOAuthOnlySignup } from "~/features/user-authentication/user-authentication-helpers";
 import { anonymousContext } from "~/features/user-authentication/user-authentication-middleware.server";
 import { getVerifiedUserEmail } from "~/features/user-authentication/verified-email-helpers";
 import { combineHeaders } from "~/utils/combine-headers.server";
@@ -79,10 +80,13 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
       if (ageGateStatus !== "verified") {
         await supabase.auth.signOut();
-        try {
-          await supabaseAdminClient.auth.admin.deleteUser(user.id);
-        } catch {
-          // Best-effort cleanup of the unverified OAuth user.
+
+        if (getIsOAuthOnlySignup(user)) {
+          try {
+            await supabaseAdminClient.auth.admin.deleteUser(user.id);
+          } catch {
+            // Best-effort cleanup of the unverified OAuth user.
+          }
         }
 
         if (ageGateStatus === "blocked") {
