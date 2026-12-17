@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   getIsAgeGateBlocked,
   getIsAwaitingEmailConfirmation,
+  getIsOAuthOnlySignup,
 } from "./user-authentication-helpers";
 
 describe("getIsAgeGateBlocked()", () => {
@@ -105,5 +106,30 @@ describe("getIsAwaitingEmailConfirmation()", () => {
     const expected = false;
 
     expect(actual).toEqual(expected);
+  });
+});
+
+describe("getIsOAuthOnlySignup()", () => {
+  test("given: a user whose only identity is Google, should: return true", () => {
+    const actual = getIsOAuthOnlySignup({
+      identities: [{ provider: "google" }],
+    });
+    const expected = true;
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: a user who also has an email identity from an earlier email signup, should: return false", () => {
+    const actual = getIsOAuthOnlySignup({
+      identities: [{ provider: "email" }, { provider: "google" }],
+    });
+    const expected = false;
+
+    expect(actual).toEqual(expected);
+  });
+
+  test("given: a user without identity data, should: return false", () => {
+    expect(getIsOAuthOnlySignup({ identities: undefined })).toEqual(false);
+    expect(getIsOAuthOnlySignup({ identities: [] })).toEqual(false);
   });
 });
