@@ -1,5 +1,5 @@
 import { RouterContextProvider } from "react-router";
-import { describe, expect, onTestFinished, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 
 import { action } from "./register";
 import { i18nextMiddleware } from "~/features/localization/i18next-middleware.server";
@@ -8,8 +8,14 @@ import {
   deleteUserAccountFromDatabaseById,
   saveUserAccountToDatabase,
 } from "~/features/user-accounts/user-accounts-model.server";
-import { createAgeGateBlockedHeaders } from "~/features/user-authentication/registration/age-gate-session.server";
-import { AGE_GATE_SESSION_NAME } from "~/features/user-authentication/registration/registration-constants";
+import {
+  createAgeGateBlockedHeaders,
+  createAgeGateVerifiedHeaders,
+} from "~/features/user-authentication/registration/age-gate-session.server";
+import {
+  AGE_GATE_SESSION_NAME,
+  AGE_GATE_VERIFIED_MAX_AGE_SECONDS,
+} from "~/features/user-authentication/registration/registration-constants";
 import { registerIntents } from "~/features/user-authentication/user-authentication-constants";
 import { anonymousMiddleware } from "~/features/user-authentication/user-authentication-middleware.server";
 import {
@@ -182,6 +188,51 @@ describe("/register route action", () => {
           ? new Headers(actual.init?.headers)
           : new Headers();
       expect(headers.get("Set-Cookie")).toContain(`${AGE_GATE_SESSION_NAME}=`);
+    });
+
+    test("given: a resend from the waiting form with a verified age-gate cookie and no date of birth, should: send another link and return the user's email with no session or user", async () => {
+      const email = "resend-user@example.com";
+      const verifiedHeaders = await createAgeGateVerifiedHeaders();
+      const cookie = verifiedHeaders.get("Set-Cookie") ?? undefined;
+      const formData = toFormData({ email, intent });
+
+      const actual = await sendRequest({ cookie, formData });
+
+      expect(actual).toMatchObject({
+        data: { email, result: undefined, session: null, user: null },
+      });
+    });
+
+    test("given: a resend with a verified age-gate cookie whose lifetime ended and no date of birth, should: return a 400 asking for the date of birth", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const issuedAt = new Date("2026-12-17T12:00:00.000Z");
+      vi.setSystemTime(issuedAt);
+      const verifiedHeaders = await createAgeGateVerifiedHeaders();
+      const cookie = verifiedHeaders.get("Set-Cookie") ?? undefined;
+      vi.setSystemTime(
+        issuedAt.getTime() + AGE_GATE_VERIFIED_MAX_AGE_SECONDS * 1000,
+      );
+      const formData = toFormData({ email: "resend-user@example.com", intent });
+
+      const actual = await sendRequest({ cookie, formData });
+
+      expect(actual).toMatchObject({
+        data: {
+          result: {
+            error: {
+              fieldErrors: {
+                dateOfBirth: expect.arrayContaining([
+                  "userAuthentication:register.errors.dateOfBirthRequired",
+                ]),
+              },
+            },
+          },
+        },
+        init: { status: 400 },
+      });
     });
 
     test("given: an underage date of birth for email registration, should: return 403 and set an HttpOnly blocked age-gate cookie", async () => {

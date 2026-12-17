@@ -8,14 +8,18 @@ import {
 } from "./registration-constants";
 
 const AGE_GATE_STATUS_KEY = "status";
+const AGE_GATE_EXPIRES_AT_KEY = "expiresAt";
 
 const ageGateStatusSchema = z.enum(["blocked", "verified"]);
 
 export type AgeGateStatus = z.infer<typeof ageGateStatusSchema>;
 
-type AgeGateSessionData = {
-  [AGE_GATE_STATUS_KEY]: AgeGateStatus;
-};
+const ageGateSessionSchema = z.object({
+  [AGE_GATE_EXPIRES_AT_KEY]: z.number().int(),
+  [AGE_GATE_STATUS_KEY]: ageGateStatusSchema,
+});
+
+type AgeGateSessionData = z.infer<typeof ageGateSessionSchema>;
 
 const { commitSession, destroySession, getSession } =
   createCookieSessionStorage<AgeGateSessionData>({
@@ -29,6 +33,19 @@ const { commitSession, destroySession, getSession } =
     },
   });
 
+async function createAgeGateCookie({
+  maxAgeSeconds,
+  status,
+}: {
+  maxAgeSeconds: number;
+  status: AgeGateStatus;
+}): Promise<string> {
+  const session = await getSession();
+  session.set(AGE_GATE_STATUS_KEY, status);
+  session.set(AGE_GATE_EXPIRES_AT_KEY, Date.now() + maxAgeSeconds * 1000);
+  return commitSession(session, { maxAge: maxAgeSeconds });
+}
+
 /**
  * Creates a signed HttpOnly cookie header blocking immediate registration
  * retries after an underage date of birth is submitted (COPPA neutral age
@@ -37,9 +54,10 @@ const { commitSession, destroySession, getSession } =
  * @returns Cookie string for a `Set-Cookie` header.
  */
 export async function createAgeGateBlockedCookie(): Promise<string> {
-  const session = await getSession();
-  session.set(AGE_GATE_STATUS_KEY, "blocked");
-  return commitSession(session, { maxAge: AGE_GATE_BLOCK_MAX_AGE_SECONDS });
+  return createAgeGateCookie({
+    maxAgeSeconds: AGE_GATE_BLOCK_MAX_AGE_SECONDS,
+    status: "blocked",
+  });
 }
 
 /**
@@ -58,9 +76,10 @@ export async function createAgeGateBlockedHeaders(): Promise<Headers> {
  * @returns Cookie string for a `Set-Cookie` header.
  */
 export async function createAgeGateVerifiedCookie(): Promise<string> {
-  const session = await getSession();
-  session.set(AGE_GATE_STATUS_KEY, "verified");
-  return commitSession(session, { maxAge: AGE_GATE_VERIFIED_MAX_AGE_SECONDS });
+  return createAgeGateCookie({
+    maxAgeSeconds: AGE_GATE_VERIFIED_MAX_AGE_SECONDS,
+    status: "verified",
+  });
 }
 
 /**
@@ -73,19 +92,28 @@ export async function createAgeGateVerifiedHeaders(): Promise<Headers> {
 }
 
 /**
- * Reads and validates the signed age-gate session status from a request.
+ * Reads and validates the signed age-gate session status from a request. The
+ * server enforces the signed expiry itself, so a replayed cookie stops
+ * counting once its lifetime ends, whatever the browser kept.
  *
  * @param request - Incoming HTTP request.
- * @returns `"blocked"`, `"verified"`, or `undefined` when absent or tampered.
+ * @returns `"blocked"`, `"verified"`, or `undefined` when absent, tampered or
+ * expired.
  */
 export async function getAgeGateStatusFromSession(
   request: Request,
 ): Promise<AgeGateStatus | undefined> {
   const session = await getSession(request.headers.get("Cookie"));
-  const result = ageGateStatusSchema.safeParse(
-    session.get(AGE_GATE_STATUS_KEY),
-  );
-  return result.success ? result.data : undefined;
+  const result = ageGateSessionSchema.safeParse({
+    [AGE_GATE_EXPIRES_AT_KEY]: session.get(AGE_GATE_EXPIRES_AT_KEY),
+    [AGE_GATE_STATUS_KEY]: session.get(AGE_GATE_STATUS_KEY),
+  });
+
+  if (!result.success || result.data[AGE_GATE_EXPIRES_AT_KEY] <= Date.now()) {
+    return undefined;
+  }
+
+  return result.data[AGE_GATE_STATUS_KEY];
 }
 
 /**
