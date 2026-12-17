@@ -17,9 +17,11 @@ export const dateOfBirthSchema = z
   .min(1, {
     message: "userAuthentication:register.errors.dateOfBirthRequired",
   })
-  .refine((value) => evaluateDateOfBirth(value).status !== "invalid", {
-    message: "userAuthentication:register.errors.invalidDateOfBirth",
-  });
+  .refine(
+    (value) =>
+      value.length === 0 || evaluateDateOfBirth(value).status !== "invalid",
+    { message: "userAuthentication:register.errors.invalidDateOfBirth" },
+  );
 
 export const registerWithEmailSchema = z.object({
   dateOfBirth: dateOfBirthSchema,
