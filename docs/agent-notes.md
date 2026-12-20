@@ -47,7 +47,9 @@ Related: [Playwright hydration readiness](#playwright-hydration-readiness), [Pla
 
 _In react-router-saas-template e2e, wait for history.scrollRestoration === "manual" before clicking forms; window.__reactRouterDataRouter is too early; page.route misses native-redirect hops_
 
-Found on 2026-11-02 (ticket #170, PR #174):
+Observed on the [proposed fix](https://github.com/janhesters/react-router-saas-template/pull/174)
+for ticket #170. The helper below is on that branch. Use the underlying
+`history.scrollRestoration` check inline on main.
 
 - `playwright/utils.ts` `waitForHydration(page)` waits for `history.scrollRestoration === "manual"`, set by React Router's `<ScrollRestoration />` effect after React commits hydration.
 - `window.__reactRouterDataRouter` exists while hydration still suspends on the page's i18n namespace (`/api/locales/en/<ns>`); a click then still submits natively (probe: 5/5 `POST /register`).
@@ -101,13 +103,27 @@ Facts found on 2026-10-28 while working ticket #163 (PR #166):
 - Prisma 7.10 refuses `prisma db push --force-reset` (so `bun run test:db:reset`) when an AI agent runs it, and demands the user's consent. Don't fake the consent env var. Instead create a fresh, empty loopback database per suite (`psql -h localhost -U postgres -c "create database react_router_saas_test_<tag>"`), then `bun scripts/run-with-test-database.ts bunx prisma db push`.
 - Local Postgres on localhost:5432 (postgres/postgres) is shared with other projects. Use a name containing `test` and a ticket tag.
 - The agent user isn't in the `docker` group, so `docker build` fails. The repo's CI has `workflow_dispatch`, and its Docker job runs on dispatch: `gh workflow run ci.yml --ref <branch>`.
-- Run pinned runtimes side by side via mise without touching the global config: `mise install node@X bun@Y`, then prepend `~/.local/share/mise/installs/{node,bun}/<ver>/bin` to PATH.
+- Run Bun through `mise exec -- bun …` to use the version pinned in
+  `mise.toml`. The version on the incoming `PATH` can be older.
+  [PR #198](https://github.com/janhesters/react-router-saas-template/pull/198)
 - For e2e, use `CI=1 APP_URL=http://localhost:<port> PORT=<port>`, so it doesn't collide with other worktrees on port 3000.
 - Write coverage to $TMPDIR (`--coverage.reportsDirectory=$TMPDIR/coverage`), because `coverage/` isn't gitignored.
 - The worktree's `.env` (gitignored, copy of `.env.example`) holds TEST_DATABASE_URL for later runs. A TEST_DATABASE_URL set in the shell wins over `.env` (dotenv doesn't override), so e2e can use its own fresh DB without editing `.env`.
 - To show a dependency-upgrade test failing first (ticket #165, 2026-10-28): copy package.json and bun.lock to $TMPDIR, `bun add --exact <pkg>@<old>`, run the spec, then copy both files back and `bun install --frozen-lockfile`.
-- The Google registration e2e flake (fixed in PR #174, ticket #170, 2026-11-02) came from clicking before hydration: a native form POST gets a 302, and Playwright `page.route` does not intercept the redirect hop, so the mock is skipped (ERR_NAME_NOT_RESOLVED). See [Playwright hydration readiness](#playwright-hydration-readiness). The login Google test likely has the same race.
-- Since #164, the e2e suite also starts an HTTPS proxy on the fixed port 8443. Build with `APP_URL=<e2e url> ADDITIONAL_ACTION_ORIGINS=localhost:8443 bun run build`, as CI does.
+- Google registration can still flake on main when a click goes through
+  before hydration. A native form POST redirects, and Playwright skips the
+  route mock on that hop. The proposed fix is still open as of 14 December 2026. See [Playwright hydration readiness](#playwright-hydration-readiness)
+  and the failure observed in
+  [PR #200](https://github.com/janhesters/react-router-saas-template/pull/200).
+- The e2e suite starts an HTTPS proxy on port 8443. `APP_URL` and `PORT`
+  change the app's port. With `CI=1`, Playwright requires 8443 to be free.
+  To run a spec that doesn't need HTTPS while another checkout uses the
+  proxy, set up a temporary Playwright config with only the app's
+  `webServer` entry and set its `cwd` to the repository root. For a full
+  run on a different proxy port in a scratch copy, update the port in the
+  Playwright config and the proxy tests, then build with matching
+  `ADDITIONAL_ACTION_ORIGINS`. [PR #199](https://github.com/janhesters/react-router-saas-template/pull/199),
+  [PR #200](https://github.com/janhesters/react-router-saas-template/pull/200)
 
 - Run even unit-test files through `bun scripts/run-with-test-database.ts bunx vitest --run <file>`. A plain `bunx vitest` loads no .env, so any file importing `stripe-admin.server` (e.g. via the Stripe factories) fails with "Neither apiKey nor config.authenticator provided" (ticket #169, 2026-10-29).
 
@@ -122,3 +138,41 @@ In react-router-saas-template (Vitest 5.0.5), `test.each(cases)("given: $name, �
 **How to apply:** for table-driven tests with long case names, loop with `for (const c of cases) test(\`given: ${c.name}, …\`, …)`, so titles in the PR's before/after table and in CI logs stay readable. Also, a mocked module in a `.server.test.ts`needs every import-time client mocked:`stripe-event-factories.server`imports`STRIPE_API_VERSION`from`stripe-admin.server`, so its mock must export that constant too.
 
 Related: [Template local test setup](#template-local-test-setup)
+
+## Keep generated files stable while Vitest runs
+
+Run the build and any separate typegen command before or after Vitest in the
+same checkout. Typegen rewrites `app/generated` while tests are importing it.
+A missing `~/generated/client` followed by many timeouts can come from that
+overlap. [PR #197](https://github.com/janhesters/react-router-saas-template/pull/197)
+
+## Check rendered text after React starts streaming
+
+A `MutationObserver` attached at `DOMContentLoaded` can still see React's
+streaming comments and inline scripts. When checking whether visible text
+changes, ignore comments and `SCRIPT`, `STYLE`, and `TEMPLATE` nodes.
+For locale cookies scoped by URL, pass `url` alone to Playwright's
+`context.addCookies`. Playwright rejects `url` together with `path`.
+[PR #199](https://github.com/janhesters/react-router-saas-template/pull/199)
+
+## Mock the Supabase Auth lookup before deletion
+
+With Supabase JS 2.120, `auth.admin.deleteUser` looks up the user before the
+delete. Keep both the `GET` and `DELETE` handlers for
+`/auth/v1/admin/users/:id` in the MSW Auth mock. A missing lookup handler
+shows up as a fetch failure before deletion reaches its handler.
+[PR #200](https://github.com/janhesters/react-router-saas-template/pull/200)
+
+## Run the pinned Commitlint in CI
+
+GitHub Actions that bundle Commitlint can lag behind the rules in the
+template's `@commitlint/config-conventional`. Use the installed CLI
+as CI does with `bunx --bun --no-install commitlint --from <base> --to <head>`.
+[PR #200](https://github.com/janhesters/react-router-saas-template/pull/200)
+
+## Let the browser hydrate before pausing its clock
+
+In a Playwright spec with a fake clock, install it and load the page while
+the clock still runs. Wait for hydration, then use `pauseAt()` and
+`runFor()`. Pausing before navigation can leave React waiting for a timer
+it needs to hydrate. [PR #207](https://github.com/janhesters/react-router-saas-template/pull/207)
