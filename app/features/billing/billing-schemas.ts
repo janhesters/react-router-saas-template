@@ -17,6 +17,9 @@ export const cancelSubscriptionSchema = z.object({
 });
 
 export const openCustomerCheckoutSessionSchema = z.object({
+  autoRenewalConsent: z.literal("on", {
+    message: "billing:noCurrentPlanModal.autoRenewalConsentRequired",
+  }),
   intent: z.literal(OPEN_CHECKOUT_SESSION_INTENT),
   lookupKey: z.string(),
 });
