@@ -334,6 +334,27 @@ The upload to Supabase Storage is done using `parseFormData` from
 This function is under the hood in `validateFormData` in
 `app/utils/validate-form-data.server.ts`.
 
+#### DMCA Designated Agent (User Uploads)
+
+Because this template hosts user-uploaded images (profile avatars and
+organization logos) in a public storage bucket, qualifying for DMCA safe harbor
+under 17 U.S.C. § 512(c)(2) requires two steps when you deploy your own SaaS:
+
+1. **Register a Designated Agent with the U.S. Copyright Office** at
+   [dmca.copyright.gov](https://dmca.copyright.gov) ($6 filing fee; must be
+   renewed every 3 years). Code alone cannot complete this legal registration.
+2. **Publish matching agent details on `/dmca`** by setting these environment
+   variables in your deployment:
+   - `DMCA_AGENT_NAME`
+   - `DMCA_AGENT_ORGANIZATION` (optional)
+   - `DMCA_AGENT_ADDRESS`
+   - `DMCA_AGENT_EMAIL`
+   - `DMCA_AGENT_PHONE`
+
+If any DMCA variable is set, all four core variables (`NAME`, `ADDRESS`,
+`EMAIL`, `PHONE`) are validated at startup. Until they are configured, `/dmca`
+displays an operator setup warning instead of placeholder contact details.
+
 ### Resend
 
 1. Create a [Resend](https://resend.com/) account and verify a sending domain.

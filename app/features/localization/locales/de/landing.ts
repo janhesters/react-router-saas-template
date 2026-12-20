@@ -153,6 +153,12 @@ export default {
     title: "Alles, was dein SaaS braucht",
   },
   footer: {
+    legal: {
+      ariaLabel: "Rechtliche Links",
+      dmca: "DMCA",
+      privacyPolicy: "Datenschutz",
+      termsOfService: "Nutzungsbedingungen",
+    },
     madeWithLove: "Gemacht mit ❤️ von",
     reactsquad: "ReactSquad",
     social: {
