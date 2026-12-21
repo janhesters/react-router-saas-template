@@ -68,7 +68,13 @@ Found on 2026-11-10 (ticket #176, invite-link regenerate/deactivate test):
 - Reproducing a server-side interleaving: hold the first POST in `page.route`; after the second action finishes, `route.fetch()` still reaches the server even though the browser aborted it. Also hold the revalidation `GET .data` until that fetch answers, and the page renders the late write (here, an active link that stayed after deactivation).
 - `page.on("request")` sees a request before `page.route` holds it, so it records submission order; `request.postData()` gives the urlencoded `intent`.
 - Trace zips hold `<n>-trace.network` NDJSON (`resource-snapshot` entries); POST bodies sit in `resources/*.dat`, not inline.
-- `waitForHydration` exists only on PR #174's branch, not on main. On the members page, the copy button enables itself only after hydration (`useHydrated`). A click before that submits natively (`POST members`, not `.data`), and `page.route` on `.data` never sees it.
+- Use the shared `waitForHydration(page)` from `playwright/utils.ts` before interacting with the members page. The copy button enables itself only after hydration (`useHydrated`). A click before hydration can send a native POST to the page URL, which a route for `.data` misses. [PR #222](https://github.com/janhesters/react-router-saas-template/pull/222)
+
+- The role switcher displays the requested role from `fetcher.formData` while
+  the action is in flight. Register a response wait for the POST to
+  `…/settings/members.data` before changing a role and await it before checking
+  the database. A visible role change alone does not establish persistence.
+  [PR #222](https://github.com/janhesters/react-router-saas-template/pull/222)
 
 Related: [Playwright hydration readiness](#playwright-hydration-readiness), [Template local test setup](#template-local-test-setup)
 
@@ -100,7 +106,13 @@ Facts found on 2026-10-28 while working ticket #163 (PR #166):
 
 - Prisma 7.10 refuses `prisma db push --force-reset` (so `bun run test:db:reset`) when an AI agent runs it, and demands the user's consent. Don't fake the consent env var. Instead create a fresh, empty loopback database per suite (`psql -h localhost -U postgres -c "create database react_router_saas_test_<tag>"`), then `bun scripts/run-with-test-database.ts bunx prisma db push`.
 - Local Postgres on localhost:5432 (postgres/postgres) is shared with other projects. Use a name containing `test` and a ticket tag.
-- The agent user isn't in the `docker` group, so `docker build` fails. The repo's CI has `workflow_dispatch`, and its Docker job runs on dispatch: `gh workflow run ci.yml --ref <branch>`.
+- When the local Docker socket is unavailable, rootless Podman can build and
+  verify the Dockerfile. If short image names fail because no registry search
+  list is configured, write a temporary registries configuration containing
+  `unqualified-search-registries = ["docker.io"]` and
+  `short-name-mode = "permissive"`. Point `CONTAINERS_REGISTRIES_CONF` at that
+  file for the Podman process. This requires no machine-wide change.
+  [PR #224](https://github.com/janhesters/react-router-saas-template/pull/224)
 - Run pinned runtimes side by side via mise without touching the global config: `mise install node@X bun@Y`, then prepend `~/.local/share/mise/installs/{node,bun}/<ver>/bin` to PATH.
 - For e2e, use `CI=1 APP_URL=http://localhost:<port> PORT=<port>`, so it doesn't collide with other worktrees on port 3000.
 - Write coverage to $TMPDIR (`--coverage.reportsDirectory=$TMPDIR/coverage`), because `coverage/` isn't gitignored.
@@ -122,3 +134,25 @@ In react-router-saas-template (Vitest 5.0.5), `test.each(cases)("given: $name, �
 **How to apply:** for table-driven tests with long case names, loop with `for (const c of cases) test(\`given: ${c.name}, …\`, …)`, so titles in the PR's before/after table and in CI logs stay readable. Also, a mocked module in a `.server.test.ts`needs every import-time client mocked:`stripe-event-factories.server`imports`STRIPE_API_VERSION`from`stripe-admin.server`, so its mock must export that constant too.
 
 Related: [Template local test setup](#template-local-test-setup)
+
+
+## Playwright paint and clock readiness
+
+- After `goto(..., { waitUntil: "commit" })`, measurement can race the first
+  styled paint. Wait for a painted frame (two `requestAnimationFrame` calls)
+  before measuring layout. Holding `**/assets/*.css` with `page.route` reproduces
+  the early measurement. See the `nextPaint` helper in the font-loading spec.
+  [PR #222](https://github.com/janhesters/react-router-saas-template/pull/222)
+- `page.clock.fastForward` fires each due timer at most once. To advance a
+  countdown driven by a one-second interval, use `page.clock.runFor` so
+  every scheduled tick executes.
+  [PR #222](https://github.com/janhesters/react-router-saas-template/pull/222)
+
+## Zod cross-field validation
+
+In Zod 4, a field check with `abort: true` also skips its parent object's
+`superRefine`. This can suppress a form-level error on another field, such
+as the email rule in `registerFormSchema`. When a later check should skip an
+empty value, guard the check inside its refine so form-level validation can
+still run.
+[PR #222](https://github.com/janhesters/react-router-saas-template/pull/222)
